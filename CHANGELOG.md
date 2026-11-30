@@ -3,6 +3,12 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Last grains pours out of the Island.** On a screen with an Island on its top edge, the Island opens halfway for the last 10 seconds (a large countdown, the timer's name, grains falling one by one), then opens at the ring: its sand runs through its bottom edge down the whole screen and heaps into the dune, and the emptied sheet folds down to the name and three buttons, **+1 min**, **+5 min** and **Stop**. Stopping, or adding time, sends the sand back up and closes the Island. DMS has no plugin interface for the Island, so Sands draws its own sheet over it from the Island's place, size and colour, read through DMS internals that are each checked first: a DMS that renames one, a screen without an Island, an Island already open or on another edge, and Reduce motion all keep the plain dune. Pure motion in `components/alert/PourMotion.js`, view in `PourScene.qml`, windows in `DuneWindows.qml`; covered by `tests/pour-motion.test.js`, `tests/qml/tst_pourAlert.qml` and `tests/lifecycle.test.js`; preview `scripts/preview/pour.qml`.
+
 ## 1.7.1 - 2026-11-26
 
 ### Fixed

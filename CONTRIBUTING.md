@@ -116,7 +116,7 @@ Sands/
 │   │   ├── TimerStore.qml, AlarmSound.qml, TimerNotifier.qml, TimerIpc.qml
 │   │   ├── ReportService.qml, ReportClipboard.qml, ToolProcess.qml   # the anonymous report, on demand only
 │   │   └── Lifecycle.js, Sound.js, Notifications.js, IpcReplies.js, PlainText.js, Retired.js   (tested)
-│   ├── alert/                  # "Rising dune" alert: DuneAlert (host), RingAlert (wiring to the engine), DuneWindows (layer window per screen), DuneBand (Loader, 30 Hz Timer, legend), GrainsScene (Last grains), WindScene (Wind dune), WaveScene (Flat wave); pure logic DuneStyles.js, DuneMotion.js, SandTint.js, AlertPolicy.js, HaloMotion.js   (logic tested by gjs, band by tests/qml-dune/run.sh)
+│   ├── alert/                  # "Rising dune" alert: DuneAlert (host), RingAlert (wiring to the engine), DuneWindows (layer window per screen), DuneBand (Loader, 30 Hz Timer, legend), GrainsScene (Last grains), WindScene (Wind dune), WaveScene (Flat wave), PourScene (Last grains out of the Island, see `scripts/preview/pour.qml`); pure logic DuneStyles.js, DuneMotion.js, PourMotion.js, SandTint.js, AlertPolicy.js, HaloMotion.js   (logic tested by gjs, band by tests/qml-dune/run.sh)
 │   ├── TimerPanelContent.qml   # panel: state, switching between timers, wiring of the parts below
 │   ├── PanelGlass.qml          # hourglass, gestures (GlassGestures), dots (TimerDots), frost (FrostMist, FrostDust)
 │   ├── PanelClock.qml          # name, big time, end time (FrostHalo behind it)

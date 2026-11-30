@@ -5,7 +5,7 @@
 var DEFAULT = "grains";
 
 var STYLES = [
-    { value: "grains", label: "Last grains", help: "A thread of sand falls and the dune heaps up from the centre." },
+    { value: "grains", label: "Last grains", help: "A thread of sand falls and the dune heaps up from the centre. With an Island on the top edge, the sand pours out of it." },
     { value: "wind", label: "Wind dune", help: "The sand front crosses the screen with a crest and flying grains." },
     { value: "wave", label: "Flat wave", help: "A smooth wave of sand that springs up and bounces." }
 ];

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.Common
 import qs.Services
 import "AlertPolicy.js" as Policy
 import "DuneStyles.js" as Styles
@@ -28,6 +29,66 @@ Item {
     // All screens, the one with the focus at the ring point, or one by name
     readonly property string screen: Policy.screenOf(_read("alertScreen", Policy.DEFAULT_SCREEN))
     property int _seed: 1
+
+    // The Island pour: Last grains leaves from the Island of a screen that has
+    // one on its top edge. Under Reduce motion the plain dune stays.
+    readonly property bool pours: Policy.kindOf(kind) === "dune" && Styles.drawnOf(style) === "grains" && !SettingsData.reduceMotion
+    // The running timer in its last seconds, which the pour opens for
+    readonly property var closing: Lifecycle.closing(engine.timers, engine.now)
+    readonly property int _closingId: closing ? closing.id : -1
+
+    // Where the Island of a screen sits at rest, or null when the sand cannot
+    // leave from it. DMS has no plugin interface for the Island: every internal
+    // read here is checked first, so a DMS that renames one keeps the plain dune.
+    function _island(name) {
+        if (!pours || typeof IslandHostRegistry === "undefined")
+            return null;
+        const hosts = Object.values(IslandHostRegistry.hosts ?? {});
+        for (let i = 0; i < hosts.length; i++) {
+            const h = hosts[i], sf = h?.surface;
+            // shortcut: top edge only and a closed Island, add the other edges when someone asks
+            if (h?.screen?.name !== name || h.edge !== "top" || h.expanded !== false || !sf)
+                continue;
+            const x = sf.currentScreenX, y = sf.currentScreenY, w = sf.currentVisualWidth, ht = sf.currentVisualHeight;
+            if (typeof x !== "number" || typeof y !== "number" || !(w > 0) || !(ht > 0))
+                continue;
+            const c = sf.effectiveSurfaceColor ?? Theme.surface;
+            return {
+                "x": x,
+                "y": y,
+                "width": w,
+                "height": ht,
+                "radius": typeof sf.currentSurfaceRadius === "number" ? Math.min(sf.currentSurfaceRadius, ht / 2) : ht / 2,
+                // Opaque: the sheet hides the Island it grows out of
+                "color": Qt.rgba(c.r, c.g, c.b, 1)
+            };
+        }
+        return null;
+    }
+    readonly property bool _aimedAtIsland: _screenNames.some(n => _island(n) !== null)
+
+    // A timer enters its last seconds: the sheet opens ahead of the ring. It
+    // leaves them without ringing (paused, removed, more time): the sheet closes.
+    on_ClosingIdChanged: {
+        if (_closingId < 0) {
+            if (alert.peeking)
+                giveUp.restart();
+            return;
+        }
+        giveUp.stop();
+        if (!pours || alert.showing)
+            return;
+        _aim();
+        if (_aimedAtIsland)
+            alert.peek();
+    }
+    // The last seconds end one clock step before the ring is announced
+    Timer {
+        id: giveUp
+        interval: 600
+        onTriggered: if (alert.peeking)
+            alert.dismiss()
+    }
     // The screens of the alert on screen now, chosen when it starts
     property var _screenNames: []
 
@@ -117,9 +178,9 @@ Item {
         soundState: root._soundState
         showOverFullscreen: root.overFullscreen
         screenNames: root._screenNames
-        timerName: root.lastRinging ? root.engine.displayLabel(root.lastRinging) : ""
+        timerName: root.lastRinging ? root.engine.displayLabel(root.lastRinging) : root.closing ? root.engine.displayLabel(root.closing) : ""
         // The dune needs its whole rise before a test dismisses it
-        testMs: Policy.kindOf(root.kind) === "dune" ? Math.round(Motion.DURATION[Styles.drawnOf(root.style)] * 1000) + 1500 : 2500
+        testMs: root._aimedAtIsland ? 6500 : Policy.kindOf(root.kind) === "dune" ? Math.round(Motion.DURATION[Styles.drawnOf(root.style)] * 1000) + 1500 : 2500
         duneScene: DuneWindows {
             style: root.style
             // A test has no timer: same made-up name and reason as the halo test
@@ -128,6 +189,16 @@ Item {
             overFullscreen: alert.showOverFullscreen
             seed: root._seed
             screenNames: root._screenNames
+            ringing: !alert.peeking
+            endAt: root.closing ? root.closing.endAt : 0
+            island: name => root._island(name)
+            // "+1 min" on a ringing timer restarts it for that long; the ring ends and the sand goes back up
+            onExtendRequested: minutes => {
+                if (alert.testing)
+                    alert.dismiss();
+                else if (root.lastRinging)
+                    root.engine.adjust(root.lastRinging.id, minutes * 60000);
+            }
             onStopRequested: {
                 if (alert.testing)
                     alert.dismiss();

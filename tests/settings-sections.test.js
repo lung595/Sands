@@ -104,12 +104,13 @@ eq(def("alertWhen"), "always", "the alert shows every time by default (owner's c
 // choice reaches the dune and the halo, for a ring and for a test
 eq([def("alertScreen"), P.DEFAULT_SCREEN], ["all", "all"], "the alert shows on every screen by default, as before the setting");
 const src = n => file("components/alert/" + n);
-for (const n of ["DuneWindows.qml", "HaloWindows.qml"])
-    eq(/model: Policy\.pickScreens\(Quickshell\.screens, root\.screenNames\)/.test(src(n)), true, n + " draws on the chosen screens only");
+eq(/model: Policy\.pickScreens\(Quickshell\.screens, root\.screenNames\)/.test(src("HaloWindows.qml")), true, "HaloWindows.qml draws on the chosen screens only");
+// The dune splits the chosen screens in two: the band, and the pour where an Island can pour
+eq((src("DuneWindows.qml").match(/model: Array\.prototype\.filter\.call\(Policy\.pickScreens\(Quickshell\.screens, root\.screenNames\), /g) || []).length, 2, "DuneWindows.qml draws on the chosen screens only, band or pour");
 eq((ring.match(/screenNames: root\._screenNames/g) || []).length, 2, "the wiring hands the chosen screens to the halo host and to the dune");
 eq(/screenNames: root\.screenNames/.test(src("DuneAlert.qml")), true, "the host hands them to the halo");
 eq(/property: "screenNames"/.test(src("HaloScene.qml")), true, "the halo scene hands them to its windows");
-eq((ring.match(/_aim\(\);/g) || []).length, 2, "the screens are chosen at the ring point and at a test");
+eq((ring.match(/_aim\(\);/g) || []).length, 3, "the screens are chosen at the ring point, at a test and when the pour opens ahead of the ring");
 eq(keys.includes("visualAlert"), false, "the pending placeholder row is replaced");
 eq(/DuneAlert\s*\{/.test(qml), false, "the page holds no alert host of its own: the test goes through the daemon");
 eq(/daemon\.testAlert\(\)/.test(qml), true, "Test the alarm asks the daemon");

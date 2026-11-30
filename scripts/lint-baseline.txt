@@ -54,6 +54,8 @@ components/TimerPanelContent.qml	unqualified	Unqualified access	pop
 components/alert/DuneBand.qml	incompatible-type	Cannot assign binding of type QObject to QQuickItem	sceneLoader.item
 components/alert/DuneBand.qml	missing-property	Member "reach" not found on type "QObject"	reach
 components/alert/DuneWindows.qml	uncreatable-type	Type PanelWindow is not creatable.	PanelWindow
+components/alert/DuneWindows.qml	uncreatable-type	Type PanelWindow is not creatable.	PanelWindow
+components/alert/DuneWindows.qml	unqualified	Unqualified access	CompositorService
 components/alert/DuneWindows.qml	unqualified	Unqualified access	CompositorService
 components/alert/HaloWindow.qml	uncreatable-type	Type PanelWindow is not creatable.	PanelWindow
 components/alert/RingAlert.qml	unqualified	Unqualified access	AudioService
@@ -62,6 +64,7 @@ components/alert/RingAlert.qml	unqualified	Unqualified access	AudioService
 components/alert/RingAlert.qml	unqualified	Unqualified access	CompositorService
 components/alert/RingAlert.qml	unqualified	Unqualified access	CompositorService
 components/alert/RingAlert.qml	unqualified	Unqualified access	CompositorService
+components/alert/RingAlert.qml	unqualified	Unqualified access	IslandHostRegistry
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
@@ -70,6 +73,15 @@ components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
+components/alert/RingAlert.qml	unqualified	Unqualified access	alert
+components/alert/RingAlert.qml	unqualified	Unqualified access	alert
+components/alert/RingAlert.qml	unqualified	Unqualified access	alert
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
@@ -173,6 +185,11 @@ tests/qml/tst_historySweep.qml	import	HistorySweep was not found. Did you add al
 tests/qml/tst_historySweep.qml	signal-handler-parameters	Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?	onExited
 tests/qml/tst_noticeRunner.qml	import	NoticeRunner was not found. Did you add all imports and dependencies?	NoticeRunner
 tests/qml/tst_pillClock.qml	import	PillClock was not found. Did you add all imports and dependencies?	PillClock
+tests/qml/tst_pourAlert.qml	import	DuneAlert was not found. Did you add all imports and dependencies?	DuneAlert
+tests/qml/tst_pourAlert.qml	import	File or directory you are trying to import does not exist: tests/qml/components/alert.	import
+tests/qml/tst_pourAlert.qml	import	PourScene was not found. Did you add all imports and dependencies?	PourScene
+tests/qml/tst_pourAlert.qml	unqualified	unknown grouped property scope anchors.	anchors
+tests/qml/tst_pourAlert.qml	unresolved-type	Type anchors is used but it is not resolved	anchors
 tests/qml/tst_reportCopy.qml	import	File or directory you are trying to import does not exist: tests/qml/components/daemon.	import
 tests/qml/tst_reportCopy.qml	import	ReportClipboard was not found. Did you add all imports and dependencies?	ReportClipboard
 tests/qml/tst_reportCopy.qml	import	ReportService was not found. Did you add all imports and dependencies?	ReportService

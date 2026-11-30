@@ -159,6 +159,10 @@ eq(L.inFinalSeconds([run(1, 20000)], 0), false, "20 s left: quiet");
 eq(L.inFinalSeconds([run(1, 0)], 0), false, "ended: quiet");
 eq(L.inFinalSeconds([{ state: "paused", endAt: 5000 }], 0), false, "paused: quiet");
 
+// The timer the Island pour opens for: the running one nearest its end, in its last seconds
+eq(L.closing([run(1, 9000), run(2, 4000), run(3, 20000)], 0).id, 2, "the nearest end of those in their last seconds");
+eq([L.closing([run(1, 20000)], 0), L.closing([run(1, 0)], 0), L.closing([{ state: "paused", endAt: 5000 }], 0), L.closing([], 0)], [null, null, null, null], "far, ended, paused, none: nobody");
+
 // Next wake-up: the next change of a displayed second
 eq(L.nextDelay([], 0), -1, "no timer, no wake-up");
 eq(L.nextDelay([{ state: "paused", remaining: 5 }], 0), -1, "everything paused, no wake-up");
