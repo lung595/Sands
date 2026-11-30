@@ -136,27 +136,29 @@ The row needs a DMS with *live launcher sections*: a DMS release that includes t
 
 **Settings → Plugins → Sands.** A left rail lists the sections; the search bar on top finds any setting by name, help or synonym (**Ctrl+F** or **/** to focus, **Enter** to jump, **Esc** to clear).
 
-| Setting | Default |
-| --- | --- |
-| Launcher (Super+Space): a *Timers* row of cards on top, also while searching, with favourites in the free places, animated sand. Needs a DMS with live launcher sections (not released yet); elsewhere nothing changes | On |
-| Hourglass: Classic or Glass of Time | Classic |
-| Visual alert: Rising dune, Edge halo or None | Rising dune |
-| Show on: all screens, the active screen, or one screen by name | All screens |
-| Rising dune style: Last grains, Wind dune or Flat wave | Last grains |
-| Show above full screen (Rising dune only) | Off |
-| Show the visual alert: every time, or when sound is off | Every time |
-| Test the alarm: plays the sound and shows the chosen alert once | Button |
-| Sound: Hourglass, Silt Chime, a system sound or your own file | Hourglass |
-| Volume | 80 % |
-| Alarm duration | 60 s |
-| Ring after sleep: a timer that ended during sleep rings if it is less than 0 (never), 1, 5, 15 or 60 min old | 5 min |
-| Notification when done (*Stop*, *+5 min*) | On |
-| Gentle alarm (rises from 30 %) | On |
-| Final countdown ticks | Off |
-| Respect Do Not Disturb | On |
-| Launcher: automatic detection, or a prefix | Automatic detection |
-| Erase history (Advanced) | Button |
-| Help: *Copy report* (anonymous diagnostic report to the clipboard) and a GitHub mark that opens a new issue | - |
+The sections of the rail, each with its settings in page order:
+
+| Section | Setting | Default |
+| --- | --- | --- |
+| Launcher | Automatic detection, or a prefix | Automatic detection |
+| | Timers in the launcher (Super+Space): a *Timers* row of cards on top, also while searching, with favourites in the free places, animated sand. Needs a DMS with live launcher sections (not released yet); elsewhere nothing changes | On |
+| Appearance | Hourglass: Classic or Glass of Time | Classic |
+| Alerts & sounds | Test the alarm: plays the sound and shows the chosen alert once | Button |
+| *On screen* | Visual alert: Rising dune, Edge halo or None | Rising dune |
+| | Rising dune style: Last grains, Wind dune or Flat wave. Last grains pours out of a DMS Island on the top edge of the screen | Last grains |
+| | Show on: all screens, the active screen, or one screen by name | All screens |
+| | Show the visual alert: every time, or when sound is off | Every time |
+| | Show above full screen (Rising dune only) | Off |
+| | Notification when done (*Stop*, *+5 min*) | On |
+| *Sound* | Sound: Hourglass, Silt Chime, a system sound or your own file | Hourglass |
+| | Volume | 80 % |
+| | Gentle alarm (rises from 30 %) | On |
+| | Alarm duration | 60 s |
+| | Final countdown ticks | Off |
+| *Special cases* | Respect Do Not Disturb | On |
+| | Ring after sleep: a timer that ended during sleep rings if it ended less than 1, 5, 15 or 60 min ago, or never | 5 min |
+| Advanced | Erase history | Button |
+| Help | *Copy report* (anonymous diagnostic report to the clipboard) and a GitHub mark that opens a new issue | - |
 
 ## Command line and keybindings
 

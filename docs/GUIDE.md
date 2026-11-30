@@ -211,23 +211,55 @@ Nothing starts before <kbd>Enter</kbd>. Everything is read on your machine; Sand
 
 The page has a left rail of sections (Getting started, Launcher, Appearance, Alerts & sounds, Advanced, Help) and a search bar on top; one section is shown at a time. Type a few letters of a name, a help line or a synonym (French works, small typos are forgiven): **Enter** opens the first result, jumps to its section and the setting fades in once. **Esc** clears the search, **Ctrl+F** or **/** focuses it. A setting with a real battery cost carries a chip (*High*, *Some* or *Light on battery*) and a one-line note. Nothing is built until the page opens; then every section is built once and only the current one is shown.
 
+The tables below follow the page: one per section, the rows in the order you see them.
+
+**Launcher**
+
 | Setting | Description | Default |
 | --- | --- | --- |
-| Hourglass | Classic or Glass of Time | Classic |
-| Sound | One of the two rings that come with Sands, any installed sound theme file, or your own file: see [Sound](#sound) | Hourglass |
-| Volume | | 80 % |
-| Alarm duration | The sound stops by itself; the pill keeps pulsing | 60 s |
-| Ring after sleep | A timer that ended while the computer slept or the shell was off rings if it ended less than this long ago (0 = never, 1, 5, 15 or 60 min). Older: no sound, no dune, only a notification such as "Pasta finished at 02:14" and its journal line; it stays in the list as done | 5 min |
-| Notification when done | With *Stop* and *+5 min* | On |
-| Gentle alarm | Starts at 30 %, rises to full volume | On |
-| Final countdown ticks | A soft tick on each of the last 10 seconds | Off |
-| Respect Do Not Disturb | No sound; the pill still pulses | On |
-| Automatic detection / Prefix | Answer any duration in the launcher, or only after your prefix | Automatic detection |
-| Timers in the launcher | The [Timers row](#the-timers-row) on top of Spotlight and the island launcher | On |
+| Automatic detection | Answers any duration you type in the launcher. Off: only after your prefix | On |
+| Prefix | The word to type first. Shown while *Automatic detection* is off | `timer` |
+| Timers in the launcher | The [Timers row](#the-timers-row) on top of Spotlight and the island launcher. Only on a DMS with live launcher sections; elsewhere nothing changes | On |
 | While searching | The row stays above the results while you type | On |
 | Favourites in the row | Your most started timers fill the free places | On |
 | Animate the sand | The sand of the row falls while the launcher is open | On |
+
+The last three show while *Timers in the launcher* is on.
+
+**Appearance**
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| Hourglass | Classic or Glass of Time. Only the glass changes: sand, freeze and flip stay the same | Classic |
+
+**Alerts & sounds**
+
+| Group | Setting | Description | Default |
+| --- | --- | --- | --- |
+| | Test the alarm | Plays the sound and shows the chosen alert once | Button |
+| On screen | Visual alert | Rising dune, Edge halo or None: see [Visual alert](#visual-alert) | Rising dune |
+| | Rising dune style | Last grains, Wind dune or Flat wave. Shown with Rising dune | Last grains |
+| | Show on | All screens, the active screen or one screen by name. Hidden with None | All screens |
+| | Show the visual alert | Every time, or only when the alarm cannot be heard. Hidden with None | Every time |
+| | Show above full screen | The dune also rises over a full-screen window. Shown with Rising dune | Off |
+| | Notification when done | With *Stop* and *+5 min* | On |
+| Sound | Sound | One of the two rings that come with Sands, any installed sound theme file, or your own file: see [Sound](#sound) | Hourglass |
+| | Sound file | The path of your own file. Shown with *Custom file…* | Empty |
+| | Preview | Plays the chosen sound, without the visual alert | Button |
+| | Volume | | 80 % |
+| | Gentle alarm | Starts at 30 %, rises to full volume | On |
+| | Alarm duration | The sound stops by itself; the pill keeps pulsing | 60 s |
+| | Final countdown ticks | A soft tick on each of the last 10 seconds | Off |
+| Special cases | Respect Do Not Disturb | No sound; the pill still pulses | On |
+| | Ring after sleep | A timer that ended while the computer slept or the shell was off rings if it ended less than this long ago (Never, 1, 5, 15 or 60 min). Older: no sound, no dune, only a notification such as "Pasta finished at 02:14" and its journal line; it stays in the list as done | 5 min |
+
+**Advanced**
+
+| Setting | Description | Default |
+| --- | --- | --- |
 | Erase history | Deletes the journal and the favourites at once: see [Erasing the history](#erasing-the-history) | Button |
+
+**Help** has no setting: examples of what the launcher understands, the command line, and *Copy report* (see [Report a problem](#report-a-problem)).
 
 DMS's *Reduce motion* is respected: no floating, no spin or flip animation.
 
@@ -248,7 +280,17 @@ Both rings start within 150 ms and begin and end on silence, so they work with *
 
 ### Visual alert
 
-*Alerts & sounds* has three cards: **Rising dune** (sand rises from the bottom edge, default), **Edge halo** (a rim of light around every screen) and **None**. *Show on* picks where it is drawn: "All screens" (default), "Active screen" (the one in use when the timer ends) or one screen by name; if that screen is unplugged, the alert goes to all screens. With Rising dune, *Rising dune style* shows one card per style: **Last grains** (default, a thread of sand falls and the dune fills up), **Wind dune** (the sand is pushed in from the side) and **Flat wave** (one flat ridge in the theme colour). *Show above full screen* (off by default) lets the dune rise over a full-screen window; it applies to the dune only. *Show the visual alert* chooses between "Every time" (default) and "When sound is off". With an Island on the top edge of a screen, **Last grains** pours out of it instead: for the last 10 seconds the Island opens halfway, counts down and lets grains fall; at the ring it opens, its sand runs down the screen and heaps into the dune, and its buttons are **+1 min**, **+5 min** and **Stop** (the sand goes back up). A screen without an Island, an Island that is already open, an Island on another edge and Reduce motion all keep the plain dune. **Test the alarm** plays the sound and shows the chosen alert once, with the fake name "Pasta"; it stops by itself after a few seconds, or at once with a click on its legend. The choices apply to the next ring, without restarting the shell.
+*Alerts & sounds* starts with **Test the alarm**: it plays the sound and shows the chosen alert once, with the fake name "Pasta", and stops by itself after a few seconds, or at once with a click on its legend. Then, under *On screen*:
+
+- **Visual alert**, three cards: **Rising dune** (sand rises from the bottom edge, default), **Edge halo** (a rim of light around every screen) and **None**.
+- **Rising dune style**, with Rising dune, one card per style: **Last grains** (default, a thread of sand falls and the dune fills up), **Wind dune** (the sand is pushed in from the side) and **Flat wave** (one flat ridge in the theme colour).
+- **Show on** picks where it is drawn: "All screens" (default), "Active screen" (the one in use when the timer ends) or one screen by name; if that screen is unplugged, the alert goes to all screens.
+- **Show the visual alert** chooses between "Every time" (default) and "When sound is off".
+- **Show above full screen** (off by default) lets the dune rise over a full-screen window; it applies to the dune only.
+
+The choices apply to the next ring, without restarting the shell.
+
+**The Island pour.** With an Island on the top edge of a screen, **Last grains** pours out of it instead: for the last 10 seconds the Island opens halfway, counts down and lets grains fall; at the ring it opens, its sand runs down the screen and heaps into the dune, and its buttons are **+1 min**, **+5 min** and **Stop** (the sand goes back up). It has no setting of its own: it comes with Last grains, a line under the style cards says when it applies, and *Test the alarm* shows it (without the 10 seconds before). A screen without an Island, an Island that is already open, an Island on another edge and Reduce motion all keep the plain dune.
 
 - **Edge halo is greyed**: it is drawn through the Wayland layer shell, which this session does not offer (for example X11). Pick Rising dune, or log in to a Wayland session.
 
