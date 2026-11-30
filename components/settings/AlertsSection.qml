@@ -209,9 +209,14 @@ Column {
         defaultValue: ""
     }
 
+    // The sound alone, at the volume set; "Test the alarm" adds the visual alert
     DankButton {
-        text: "Preview"
+        objectName: "playSoundButton"
+        text: "Play sound"
         iconName: "play_arrow"
+        // The DMS button has no name of its own for screen readers
+        Accessible.role: Accessible.Button
+        Accessible.name: text
         enabled: root.daemon !== null
         onClicked: root.daemon.previewSound(root.daemon.soundPath(soundSetting.value, customSetting.value))
     }

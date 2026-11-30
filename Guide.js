@@ -30,7 +30,7 @@ function silentNote(lang) {
     return { title: Strings.tr("guide.silentTitle", lang), hint: Strings.tr("guide.silentHint", lang), anchor: "if-the-alarm-makes-no-sound" };
 }
 
-// Settings › Preview could not play the chosen file
+// Settings › Play sound could not play the chosen file
 function previewNote(lang) {
     return { title: Strings.tr("guide.previewTitle", lang), hint: Strings.tr("guide.previewHint", lang), anchor: "if-the-alarm-makes-no-sound" };
 }

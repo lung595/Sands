@@ -62,6 +62,9 @@ for (const q of ["end actions", "power off", "shutdown", "film", "commande", "é
     eq(keys(q).includes("endActions"), false, "nothing for \"" + q + "\"");
 
 eq([first("history"), Se.find("history")[0].section], ["eraseHistory", "history"], "history finds the Erase history row, in the History section");
+for (const q of ["play sound", "listen", "écouter", "preview"])
+    eq(keys(q).includes("sound"), true, "the Play sound button is found with its row by \"" + q + "\"");
+eq(first("play sound"), "sound", "play sound lands on the Sound row");
 // Ranking: a label hit beats a help hit
 eq(first("sound"), "sound", "label ranks first");
 // "add widget" (and its French) lands on Getting started first

@@ -334,6 +334,22 @@ Item {
             verify(button.enabled);
         }
 
+        // "Play sound": the chosen sound alone, never the visual alert
+        function test_playSoundPlaysOnlyTheSound() {
+            const button = find(section, c => c.objectName === "playSoundButton");
+            compare(button.text, "Play sound");
+            compare(button.Accessible.name, "Play sound");
+            compare(button.Accessible.role, Accessible.Button);
+            wait(50);
+            verify(button.y > row("sound").y && button.y < row("volume").y, "under the sound list");
+            verify(button.enabled);
+            click(button);
+            compare(fake.previews, ["default"]);
+            compare(fake.alertTests, 0);
+            verify(!find(oldSection, c => c.objectName === "playSoundButton").enabled, "needs the daemon");
+            verify(find(section, c => c.text === "Preview") === null, "no button named Preview is left");
+        }
+
         function test_testTheAlarmNeedsTheDaemon() {
             const button = find(row("testAlarm", oldSection), c => c.objectName === "testAlarmButton");
             verify(!button.enabled);

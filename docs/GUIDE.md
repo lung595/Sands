@@ -246,7 +246,7 @@ The last three show while *Timers in the launcher* is on.
 | | Notification when done | With *Stop* and *+5 min* | On |
 | Sound | Sound | One of the two rings that come with Sands, any installed sound theme file, or your own file: see [Sound](#sound) | Hourglass |
 | | Sound file | The path of your own file. Shown with *Custom file…* | Empty |
-| | Preview | Plays the chosen sound, without the visual alert | Button |
+| | Play sound | Plays the chosen sound, without the visual alert | Button |
 | | Volume | | 80 % |
 | | Gentle alarm | Starts at 30 %, rises to full volume | On |
 | | Alarm duration | The sound stops by itself; the pill keeps pulsing | 60 s |
@@ -270,7 +270,7 @@ In **History**, **Erase history** deletes the file that holds the journal and th
 
 ### Sound
 
-The list starts with the two rings that come with Sands, then the sounds installed on the machine, then *Custom file…*. *Preview* plays the choice shown, at the volume you set.
+The list starts with the two rings that come with Sands, then the sounds installed on the machine, then *Custom file…*. *Play sound* plays the choice shown, at the volume you set.
 
 - **Hourglass** (default): four soft rising glass notes, one grain after the other. Made for Sands.
 - **Silt Chime**: a short, soft bell struck twice.
@@ -297,7 +297,7 @@ The choices apply to the next ring, without restarting the shell.
 
 ### If the alarm makes no sound
 
-When the alarm cannot play its sound, Sands says so instead of staying quiet: **The alarm made no sound** (in the panel if it is open, otherwise as a DMS notification). **Preview** in the settings does the same with **Could not play this sound**. The pill still pulses either way.
+When the alarm cannot play its sound, Sands says so instead of staying quiet: **The alarm made no sound** (in the panel if it is open, otherwise as a DMS notification). **Play sound** in the settings does the same with **Could not play this sound**. The pill still pulses either way.
 
 - **A file of your own**: check the path in *Sound file* (a full path, or one starting with `~/`) and that the file is an `.oga`, `.ogg`, `.wav`, `.mp3` or `.flac` you can open.
 - **A sound theme file**: pick another one in *Sound*. Hourglass and Silt Chime are files of Sands itself, so they need nothing else; the system sounds come from your sound theme packages, such as `sound-theme-freedesktop`.

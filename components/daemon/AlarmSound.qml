@@ -27,7 +27,7 @@ Item {
     property bool _useFallbackPlayer: false
 
     // The file the alarm plays; `choice` and `custom` default to the saved
-    // settings, Preview passes what is shown in the settings page.
+    // settings, Play sound passes what is shown in the settings page.
     function soundPath(choice, custom) {
         return Sound.soundFile(choice === undefined ? engine.setting("sound", "") : choice, custom === undefined ? engine.setting("customSound", "") : custom, Quickshell.env("HOME"), ringDir);
     }
