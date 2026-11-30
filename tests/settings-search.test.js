@@ -8,9 +8,9 @@ const keys = q => Se.find(q).map(r => r.key);
 const first = q => keys(q)[0];
 
 // Every visible setting is found by its English name, a French synonym and one typo
-const french = { wakeRingMinutes: "veille", launcherSection: "lanceur", launcherSectionDuringSearch: "pendant", launcherSectionFavourites: "favoris", launcherAnimate: "animer", noTrigger: "détection", trigger: "déclencheur", hourglassStyle: "sablier", sound: "sonnerie", customSound: "fichier", volume: "niveau", rampUp: "progressif", ringDuration: "durée", tick: "compte à rebours", notify: "notifier", respectDnd: "silence", examples: "exemple", eraseHistory: "effacer", alertKind: "alerte", duneStyle: "vague", pourFromIsland: "verser", duneOverFullscreen: "plein écran", alertWhen: "toujours", testAlarm: "tester", alertScreen: "écran", report: "rapport", gettingStarted: "tutoriel" };
+const french = { wakeRingMinutes: "veille", launcherSection: "lanceur", launcherSectionDuringSearch: "pendant", launcherSectionFavourites: "favoris", launcherAnimate: "animer", noTrigger: "détection", trigger: "déclencheur", hourglassStyle: "sablier", journalLook: "semaine", favouritesLook: "épinglés", sound: "sonnerie", customSound: "fichier", volume: "niveau", rampUp: "progressif", ringDuration: "durée", tick: "compte à rebours", notify: "notifier", respectDnd: "silence", examples: "exemple", eraseHistory: "effacer", alertKind: "alerte", duneStyle: "vague", pourFromIsland: "verser", duneOverFullscreen: "plein écran", alertWhen: "toujours", testAlarm: "tester", alertScreen: "écran", report: "rapport", gettingStarted: "tutoriel" };
 // One typo each (a letter swapped, dropped or added) in a word of the label or a synonym
-const typo = { wakeRingMinutes: "suspnd", launcherSection: "launchr", launcherSectionDuringSearch: "serching", launcherSectionFavourites: "favourits", launcherAnimate: "animte", noTrigger: "detectoin", trigger: "triger", hourglassStyle: "hourglas", sound: "sonud", customSound: "custm", volume: "volmue", rampUp: "progresif", ringDuration: "duraton", tick: "countdwn", notify: "notificaton", respectDnd: "respct", examples: "exampls", eraseHistory: "histry", alertKind: "visaul", duneStyle: "grians", pourFromIsland: "islnad", duneOverFullscreen: "fulscreen", alertWhen: "alwayz", testAlarm: "alamr", alertScreen: "monitr", report: "diagnostc", gettingStarted: "tutorail" };
+const typo = { wakeRingMinutes: "suspnd", launcherSection: "launchr", launcherSectionDuringSearch: "serching", launcherSectionFavourites: "favourits", launcherAnimate: "animte", noTrigger: "detectoin", trigger: "triger", hourglassStyle: "hourglas", journalLook: "jounral", favouritesLook: "glases", sound: "sonud", customSound: "custm", volume: "volmue", rampUp: "progresif", ringDuration: "duraton", tick: "countdwn", notify: "notificaton", respectDnd: "respct", examples: "exampls", eraseHistory: "histry", alertKind: "visaul", duneStyle: "grians", pourFromIsland: "islnad", duneOverFullscreen: "fulscreen", alertWhen: "alwayz", testAlarm: "alamr", alertScreen: "monitr", report: "diagnostc", gettingStarted: "tutorail" };
 for (const s of Sec.visibleSettings()) {
     eq(keys(s.label).includes(s.key), true, "English name finds " + s.key);
     eq(keys(french[s.key]).includes(s.key), true, "French synonym finds " + s.key);
@@ -65,6 +65,9 @@ eq([first("history"), Se.find("history")[0].section], ["eraseHistory", "history"
 for (const q of ["play sound", "listen", "écouter", "preview"])
     eq(keys(q).includes("sound"), true, "the Play sound button is found with its row by \"" + q + "\"");
 eq(first("play sound"), "sound", "play sound lands on the Sound row");
+// The two looks of the panel, by their names and by their choices
+eq([first("time journal"), first("strata"), first("threads"), first("three glasses"), first("rows")], ["journalLook", "journalLook", "journalLook", "favouritesLook", "favouritesLook"], "the looks are found by name and by choice");
+eq(Se.find("strata")[0].section, "appearance", "under Appearance");
 // Ranking: a label hit beats a help hit
 eq(first("sound"), "sound", "label ranks first");
 // "add widget" (and its French) lands on Getting started first

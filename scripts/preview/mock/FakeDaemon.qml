@@ -16,6 +16,8 @@ QtObject {
     property var note: null
     property bool soundActive: false
     property string hourglassStyle: "classic"
+    property string journalLook: ""
+    property string favouritesLook: ""
     // The first timer's color: the default purple, whatever the scene's theme
     property color accent: "#D0BCFF"
     readonly property string guideUrl: "file:///dev/null"

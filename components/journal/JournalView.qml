@@ -13,7 +13,7 @@ Column {
     id: root
 
     required property var daemon
-    // Raw value of the "Time journal view" setting; anything unknown is the default
+    // Raw value of the "Time journal" setting; anything unknown is the default
     property string look: ""
     property bool reducedMotion: false
 

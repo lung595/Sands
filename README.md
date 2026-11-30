@@ -143,6 +143,8 @@ The sections of the rail, each with its settings in page order:
 | Launcher | Automatic detection, or a prefix | Automatic detection |
 | | Timers in the launcher (Super+Space): a *Timers* row of cards on top, also while searching, with favourites in the free places, animated sand. Needs a DMS with live launcher sections (not released yet); elsewhere nothing changes | On |
 | Appearance | Hourglass: Classic or Glass of Time | Classic |
+| | Time journal: Strata or Threads | Strata |
+| | Favourites: Three glasses or Rows | Three glasses |
 | Alerts & sounds | Test the alarm: plays the sound and shows the chosen alert once | Button |
 | *On screen* | Visual alert: Rising dune, Edge halo or None | Rising dune |
 | | Rising dune style: Last grains, Wind dune or Flat wave | Last grains |

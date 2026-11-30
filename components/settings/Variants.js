@@ -1,7 +1,8 @@
 .pragma library
 
 // The three look choices of Sands (journal, favourites, notice) as
-// data: keys, allowed values, defaults and English labels. This is the only
+// data: keys, allowed values, defaults and English labels. The journal and the
+// favourites are saved as "journalLook" and "favouritesLook" (Appearance). This is the only
 // place that names them; views, settings rows and IPC import it. Pure, no
 // state, no side effect. Tested by tests/variants.test.js.
 

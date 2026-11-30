@@ -64,12 +64,15 @@ var SETTINGS = [
       "words": ["animation", "motion", "hourglasses", "flow", "freeze", "animer", "sabliers", "sable", "mouvement", "couler", "figer"] },
 
     // Appearance
-    { "key": "lookPreset", "section": "appearance", "label": "Look", "pending": true,
-      "help": "Fil, Pivot or your own mix",
-      "words": ["preset", "style", "theme", "apparence", "préréglage", "fil", "pivot"] },
     { "key": "hourglassStyle", "section": "appearance", "label": "Hourglass", "default": "classic",
       "help": "Only the hourglass changes: sand, freeze and flip stay the same",
       "words": ["glass of time", "sablier", "classic", "classique", "sand", "sable"] },
+    { "key": "journalLook", "section": "appearance", "label": "Time journal", "default": "strata",
+      "help": "The This week screen of the panel: Strata, layers in a glass, or Threads, one bar per name",
+      "words": ["week", "strata", "threads", "look", "view", "bars", "layers", "semaine", "strates", "fils", "barres", "vue", "apparence"] },
+    { "key": "favouritesLook", "section": "appearance", "label": "Favourites", "default": "glasses",
+      "help": "The most started timers in the panel: Three glasses or Rows",
+      "words": ["favorites", "pinned", "most started", "glasses", "rows", "look", "view", "tiles", "favoris", "épinglés", "verres", "lignes", "vue", "apparence"] },
 
     // Alerts and sounds, in page order: the test, then on screen, sound, special cases
     { "key": "testAlarm", "section": "alerts", "label": "Test the alarm",

@@ -10,8 +10,9 @@ Column {
 
     property var daemon: null
     property bool use24h: true
-    // Raw "Time journal view" setting; until its row exists the default look applies
-    property string journalLook: ""
+    // Raw "Time journal" setting, read live from the daemon like the hourglass
+    // style; a preview scene sets its own
+    property string journalLook: daemon ? (daemon.journalLook ?? "") : ""
     // The journal replaces the timers while open; it is built only then
     property bool journalOpen: false
     // 0 → 1: freeze (pause), driven by the panel
@@ -202,6 +203,8 @@ Column {
     // The three most started timers, read once each time the panel opens.
     Favourites {
         daemon: pop.d
+        // Raw "Favourites" setting, cleaned by the view
+        lookKey: pop.d ? (pop.d.favouritesLook ?? "") : ""
         shown: pop.shown
         covered: pop.journalOpen
     }

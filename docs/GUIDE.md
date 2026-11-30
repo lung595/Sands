@@ -80,7 +80,7 @@ The ring turns amber during the last minute and beats during the last ten second
 
 ## The time journal
 
-The panel has a second screen, **This week**, that adds up the time of the timers that rang since Monday, name by name. Open it from the link under the hourglass; "Back to timers" returns. Nothing is read or drawn until you open it.
+The panel has a second screen, **This week**, that adds up the time of the timers that rang since Monday, name by name. Open it from the link under the hourglass; "Back to timers" returns. Nothing is read or drawn until you open it. It has two looks, chosen in the settings under **Appearance → Time journal**:
 
 - **Strata** (default): the week as a glass filling with layers. The longest name is the bottom layer, each layer has its own texture so it is readable without colour, and the legend gives the time. After five names the rest folds into "N more names".
 - **Threads**: one thin bar per name, longest first, up to seven, the rest folded the same way.
@@ -95,7 +95,7 @@ Under the buttons of the panel, "Most started" lists the three timers you start 
 
 ![Three glasses, one started](images/favourites-glasses.png)
 
-By default each favourite is a tile with a glass (the "Three glasses" look). The "Rows" look is one line per favourite with the number of starts. With Reduce motion the glass does not turn over; only the text changes.
+By default each favourite is a tile with a glass (the "Three glasses" look). The "Rows" look is one line per favourite with the number of starts. Choose between them in the settings, under **Appearance → Favourites**. With Reduce motion the glass does not turn over; only the text changes.
 
 ![Rows](images/favourites-rows.png)
 
@@ -231,6 +231,10 @@ The last three show while *Timers in the launcher* is on.
 | Setting | Description | Default |
 | --- | --- | --- |
 | Hourglass | Classic or Glass of Time. Only the glass changes: sand, freeze and flip stay the same | Classic |
+| Time journal | The look of [This week](#the-time-journal): Strata (layers in a glass) or Threads (one bar per name) | Strata |
+| Favourites | The look of the [pinned favourites](#pinned-favourites): Three glasses or Rows | Three glasses |
+
+A look you pick shows the next time the panel draws, without restarting the shell.
 
 **Alerts & sounds**
 

@@ -29,6 +29,10 @@ Item {
     id: root
     // Look of the panel's hourglass: "classic" or "glassOfTime"
     readonly property string hourglassStyle: SettingsData.pluginSettings["smartTimer"]?.hourglassStyle || "classic"
+    // Looks of the panel's time journal and favourites, read the same way; raw
+    // values, which the views clean (Variants.js). "" is the default look.
+    readonly property string journalLook: SettingsData.pluginSettings["smartTimer"]?.journalLook || ""
+    readonly property string favouritesLook: SettingsData.pluginSettings["smartTimer"]?.favouritesLook || ""
 
     property string pluginId: "smartTimer"
     property var pluginService: null

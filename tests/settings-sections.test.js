@@ -10,7 +10,7 @@ const qml = ["Launcher", "Appearance", "Alerts"].map(sectionFile).join("\n");
 const keys = S.SETTINGS.map(s => s.key);
 
 // Every key of the settings page is in the table, once, with its default
-const existing = ["trigger", "noTrigger", "launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate", "hourglassStyle", "alertKind", "alertScreen", "duneStyle", "pourFromIsland", "duneOverFullscreen", "alertWhen", "sound", "customSound", "volume", "rampUp", "ringDuration", "wakeRingMinutes", "tick", "notify", "respectDnd"];
+const existing = ["trigger", "noTrigger", "launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate", "hourglassStyle", "journalLook", "favouritesLook", "alertKind", "alertScreen", "duneStyle", "pourFromIsland", "duneOverFullscreen", "alertWhen", "sound", "customSound", "volume", "rampUp", "ringDuration", "wakeRingMinutes", "tick", "notify", "respectDnd"];
 for (const k of existing)
     eq(keys.filter(x => x === k).length, 1, "key present once: " + k);
 eq(new Set(keys).size, keys.length, "no key is listed twice");
@@ -42,7 +42,7 @@ eq(inQml.length > 0, true, "the QML page has setting keys");
 eq(inQml.filter(k => !keys.includes(k)), [], "every QML settingKey is in the table");
 
 // Decided: present and held back until merged
-for (const k of ["lookPreset", "snooze", "noticeBefore"])
+for (const k of ["snooze", "noticeBefore"])
     eq(S.SETTINGS.find(s => s.key === k).pending, true, "pending: " + k);
 eq(S.visibleSettings().some(s => s.pending), false, "pending settings are not visible");
 
@@ -58,6 +58,19 @@ eq(S.visibleSections().map(s => s.id), ["start", "launcher", "appearance", "aler
 const keysIn = n => [...sectionFile(n).matchAll(/settingKey:\s*"(\w+)"/g)].map(m => m[1]);
 for (const [n, id] of [["Launcher", "launcher"], ["Appearance", "appearance"], ["Alerts", "alerts"]])
     eq(keysIn(n), S.settingsOf(id).map(s => s.key).filter(k => keysIn(n).includes(k)), "rows in table order: " + id);
+
+// Appearance: the hourglass, then the two looks of the panel. Their choices and defaults are the ones of
+// Variants.js, the daemon reads the saved keys live and the panel hands them to its views
+const V = load("components/settings/Variants.js");
+eq(S.settingsOf("appearance").map(s => s.key), ["hourglassStyle", "journalLook", "favouritesLook"], "appearance settings in page order");
+eq([S.SETTINGS.find(s => s.key === "journalLook").default, S.SETTINGS.find(s => s.key === "favouritesLook").default], [V.defaultOf("journal"), V.defaultOf("favourites")], "the defaults are the ones the views fall back to");
+eq((sectionFile("Appearance").match(/options: Variants\.VARIANTS\.(journal|favourites)\n/g) || []).length, 2, "the lists show the choices of Variants.js");
+eq(keys.includes("lookPreset"), false, "the pending Look preset is gone: its mix is these rows");
+const daemonQml = file("TimerDaemon.qml");
+for (const k of ["journalLook", "favouritesLook"])
+    eq(daemonQml.includes('readonly property string ' + k + ': SettingsData.pluginSettings["smartTimer"]?.' + k + ' || ""'), true, "the daemon reads the saved " + k + " live, like the hourglass style");
+const panel = file("components/TimerPanelContent.qml");
+eq([/property string journalLook: daemon \? \(daemon\.journalLook \?\? ""\) : ""/.test(panel), /look: pop\.journalLook/.test(panel), /lookKey: pop\.d \? \(pop\.d\.favouritesLook \?\? ""\) : ""/.test(panel)], [true, true, true], "the panel hands both looks to its views");
 
 // Helpers
 eq(S.sectionOf("volume"), "alerts", "section of a key");

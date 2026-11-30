@@ -48,6 +48,8 @@ var SURFACES = ["widget", "daemon", "launcher", "settings", "panel"];
 // left out; a sound that is a file path shows as "?".
 var SETTINGS = {
     "hourglassStyle": ["classic", "glassOfTime"],
+    "journalLook": ["strata", "threads"],
+    "favouritesLook": ["glasses", "rows"],
     "sound": ["default", "silt-chime", "custom"],
     "volume": "int",
     "alertKind": ["dune", "halo", "none"],
