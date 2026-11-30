@@ -5,7 +5,8 @@ const S = load("components/settings/Sections.js");
 const L = load("components/settings/SectionLogos.js");
 
 // The rows live in the section files next to the page
-const qml = ["Timers", "Launcher", "Appearance", "Alerts"].map(n => file("components/settings/" + n + "Section.qml")).join("\n");
+const sectionFile = n => file("components/settings/" + n + "Section.qml");
+const qml = ["Launcher", "Appearance", "Alerts"].map(sectionFile).join("\n");
 const keys = S.SETTINGS.map(s => s.key);
 
 // Every key of the settings page is in the table, once, with its default
@@ -52,23 +53,27 @@ eq(S.SETTINGS.filter(s => !s.words.length || !s.help || !s.label).map(s => s.key
 
 // Section order and the hidden rule
 eq(ids, ["start", "timers", "launcher", "focus", "appearance", "effects", "bar", "desktop", "alerts", "advanced", "help"], "section order");
-eq(S.visibleSections().map(s => s.id), ["start", "timers", "launcher", "appearance", "alerts", "advanced", "help"], "empty sections are hidden, order kept");
+eq(S.visibleSections().map(s => s.id), ["start", "launcher", "appearance", "alerts", "advanced", "help"], "empty sections are hidden, order kept");
+// The rows of a section file come in the order of the table, so the search and the page agree
+const keysIn = n => [...sectionFile(n).matchAll(/settingKey:\s*"(\w+)"/g)].map(m => m[1]);
+for (const [n, id] of [["Launcher", "launcher"], ["Appearance", "appearance"], ["Alerts", "alerts"]])
+    eq(keysIn(n), S.settingsOf(id).map(s => s.key).filter(k => keysIn(n).includes(k)), "rows in table order: " + id);
 
 // Helpers
 eq(S.sectionOf("volume"), "alerts", "section of a key");
 eq(S.sectionOf("nope"), "", "unknown key has no section");
-eq(S.settingsOf("timers").map(s => s.key), ["noTrigger", "trigger"], "settings of a section, pending held back");
-eq(S.nextSection("start"), "timers", "start of the list");
-eq(S.nextSection("timers"), "launcher", "second section");
-eq(S.nextSection("launcher"), "appearance", "launcher section between timers and appearance");
+eq(S.settingsOf("timers").map(s => s.key), [], "settings of a section, pending held back");
+eq(S.nextSection("start"), "launcher", "start of the list: the page opens on the launcher");
+eq(S.nextSection("launcher"), "appearance", "second section");
 eq(S.nextSection("help"), "help", "end of the list");
 eq(S.nextSection("bogus"), "start", "unknown section starts at the first");
 eq(["light", "high", "some"].map(l => S.visibleSettings().filter(s => s.level === l).map(s => s.key)), [["launcherAnimate", "tick"], [], []], "costly settings by level");
 eq(S.SETTINGS.filter(s => s.level && (!s.cost || !S.LEVELS.includes(s.level))).length, 0, "a level always comes with a cost note");
-// The Launcher section: the four switches of the Timers row, all on by default
-eq(S.settingsOf("launcher").map(s => s.key), ["launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate"], "launcher settings in page order");
-eq(S.settingsOf("launcher").map(s => s.default), [true, true, true, true], "launcher settings on by default");
-eq(S.SETTINGS.filter(s => s.anchor === "launcherSection").map(s => s.key), ["launcherSectionDuringSearch", "launcherSectionFavourites"], "the row switches hide behind the main one");
+// The Launcher section: what is typed (detection, prefix), then the four switches of the Timers row, all on by default
+eq(S.settingsOf("launcher").map(s => s.key), ["noTrigger", "trigger", "launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate"], "launcher settings in page order");
+eq(S.settingsOf("launcher").map(s => s.default), [true, "timer", true, true, true, true], "launcher settings on by default");
+eq(S.SETTINGS.filter(s => s.anchor === "launcherSection").map(s => s.key), ["launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate"], "the row switches hide behind the main one");
+eq((sectionFile("Launcher").match(/visible: sectionSetting\.value/g) || []).length, 3, "the page hides the three of them with the row");
 // The launcher reads the same keys the page saves
 const launcher = file("TimerLauncher.qml");
 eq(["launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites"].filter(k => !launcher.includes('_flag("' + k + '")')), [], "the launcher reads every row switch");

@@ -52,7 +52,7 @@ Window {
                 const p = host.item.page;
                 if (p.section === undefined)
                     return;
-                const ids = ["timers", "alerts", "appearance", "help"];
+                const ids = ["launcher", "alerts", "appearance", "help"];
                 p.section = ids[win.step % ids.length];
             }
         }

@@ -85,7 +85,7 @@ Item {
         // One Tab lands on the open entry, then Up and Down open the neighbours
         function test_railKeys() {
             const sp = find(host, "settingsPage");
-            sp.open("timers", "");
+            sp.open("launcher", "");
             const first = sp.section;
             keyClick(Qt.Key_Tab);
             keyClick(Qt.Key_Down);
@@ -99,7 +99,7 @@ Item {
         // Return, keypad Enter and Space all press the focused rail entry
         function test_railPressKeys() {
             const sp = find(host, "settingsPage");
-            sp.open("timers", "");
+            sp.open("launcher", "");
             keyClick(Qt.Key_Tab);
             spy.target = find(sp, "sectionRail");
             spy.clear();

@@ -33,13 +33,7 @@ var SETTINGS = [
       "help": "Add the Sands widget to a bar, then type a duration in the launcher",
       "words": ["start", "tutorial", "first", "widget", "bar", "add", "pill", "install", "setup", "how", "démarrer", "tuto", "tutoriel", "premiers pas", "ajouter", "barre", "commencer", "comment"] },
 
-    // Timers
-    { "key": "noTrigger", "section": "timers", "label": "Automatic detection", "default": true,
-      "help": "Understands “timer 20 min”, “25m pasta” or “at 6pm” without a prefix",
-      "words": ["launcher", "prefix", "detect", "lanceur", "détection", "automatique", "préfixe"] },
-    { "key": "trigger", "section": "timers", "label": "Prefix", "default": "timer", "anchor": "noTrigger",
-      "help": "The word to type first when automatic detection is off",
-      "words": ["trigger", "keyword", "mot", "déclencheur", "préfixe"] },
+    // Timers: nothing shown yet, so the section stays out of the rail
     { "key": "snooze", "section": "timers", "label": "Snooze choices", "pending": true,
       "help": "The delays offered when a timer rings",
       "words": ["postpone", "delay", "répéter", "reporter", "rappel"] },
@@ -47,9 +41,16 @@ var SETTINGS = [
       "help": "A quiet heads-up before a long timer ends",
       "words": ["warning", "reminder", "heads-up", "préavis", "avertissement", "avant la fin"] },
 
-    // Launcher: the Timers row of Super+Space (a DMS with live sections)
+    // Launcher: what it answers when you type, then the Timers row of
+    // Super+Space (a DMS with live sections)
+    { "key": "noTrigger", "section": "launcher", "label": "Automatic detection", "default": true,
+      "help": "Understands “timer 20 min”, “25m pasta” or “at 6pm” without a prefix",
+      "words": ["launcher", "prefix", "detect", "lanceur", "détection", "automatique", "préfixe"] },
+    { "key": "trigger", "section": "launcher", "label": "Prefix", "default": "timer", "anchor": "noTrigger",
+      "help": "The word to type first when automatic detection is off",
+      "words": ["trigger", "keyword", "mot", "déclencheur", "préfixe"] },
     { "key": "launcherSection", "section": "launcher", "label": "Timers in the launcher", "default": true,
-      "help": "A row of your timers at the top of Super+Space",
+      "help": "A row of your timers at the top of Super+Space, on a DMS with live launcher sections",
       "words": ["launcher", "spotlight", "super space", "row", "section", "cards", "pinned", "lanceur", "rangée", "cartes", "épinglé", "minuteurs", "afficher"] },
     { "key": "launcherSectionDuringSearch", "section": "launcher", "label": "While searching", "default": true, "anchor": "launcherSection",
       "help": "The row stays above the results while you type",
@@ -57,8 +58,8 @@ var SETTINGS = [
     { "key": "launcherSectionFavourites", "section": "launcher", "label": "Favourites in the row", "default": true, "anchor": "launcherSection",
       "help": "Your most started timers fill the free places",
       "words": ["favorites", "most started", "free", "favoris", "plus lancés", "places libres"] },
-    { "key": "launcherAnimate", "section": "launcher", "label": "Animate the sand", "default": true,
-      "help": "The sand falls while the launcher is open",
+    { "key": "launcherAnimate", "section": "launcher", "label": "Animate the sand", "default": true, "anchor": "launcherSection",
+      "help": "The sand of the row falls while the launcher is open",
       "level": "light", "cost": "Redraws the sand while the launcher is open",
       "words": ["animation", "motion", "hourglasses", "flow", "freeze", "animer", "sabliers", "sable", "mouvement", "couler", "figer"] },
 

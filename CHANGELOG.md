@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **Last grains pours out of the Island.** On a screen with an Island on its top edge, the Island opens halfway for the last 10 seconds (a large countdown, the timer's name, grains falling one by one), then opens at the ring: its sand runs through its bottom edge down the whole screen and heaps into the dune, and the emptied sheet folds down to the name and three buttons, **+1 min**, **+5 min** and **Stop**. Stopping, or adding time, sends the sand back up and closes the Island. DMS has no plugin interface for the Island, so Sands draws its own sheet over it from the Island's place, size and colour, read through DMS internals that are each checked first: a DMS that renames one, a screen without an Island, an Island already open or on another edge, and Reduce motion all keep the plain dune. Pure motion in `components/alert/PourMotion.js`, view in `PourScene.qml`, windows in `DuneWindows.qml`; covered by `tests/pour-motion.test.js`, `tests/qml/tst_pourAlert.qml` and `tests/lifecycle.test.js`; preview `scripts/preview/pour.qml`.
 
+### Changed
+
+- Settings: **Automatic detection** and **Prefix** moved from *Timers* to **Launcher**, above the switches of the Timers row: everything about the launcher is in one section. *Timers* had nothing else, so it leaves the rail until a timer setting lands; the page now opens on *Launcher*. **Animate the sand** hides with the other row switches while *Timers in the launcher* is off (it only animates the cards of the row), and *Timers in the launcher* says it needs a DMS with live launcher sections. Saved keys, values and defaults unchanged. A test now fails when the rows of a section are not in the order of the table in `Sections.js`; the overlap scene also measures *Getting started* and *Launcher*.
+
 ## 1.7.1 - 2026-11-26
 
 ### Fixed

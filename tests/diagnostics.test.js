@@ -106,7 +106,7 @@ const OMITTED = ["customSound", "trigger"];
 eq("the personal settings are not reported", OMITTED.filter(k => k in Codes.SETTINGS), []);
 
 // The settings page and Codes.SETTINGS cannot drift apart
-const pageKeys = [...["Timers", "Launcher", "Appearance", "Alerts"].map(n => read("components/settings/" + n + "Section.qml")).join("\n").matchAll(/settingKey: "(\w+)"/g)].map(m => m[1]);
+const pageKeys = [...["Launcher", "Appearance", "Alerts"].map(n => read("components/settings/" + n + "Section.qml")).join("\n").matchAll(/settingKey: "(\w+)"/g)].map(m => m[1]);
 eq("every setting of the page is reported or left out on purpose", pageKeys.filter(k => !(k in Codes.SETTINGS) && OMITTED.indexOf(k) < 0), []);
 eq("Codes.SETTINGS holds no key the page no longer has", Object.keys(Codes.SETTINGS).filter(k => pageKeys.indexOf(k) < 0), []);
 

@@ -126,7 +126,7 @@ In Spotlight (Super+Space) and in the island launcher, your timers sit on top of
 - **Keys**: <kbd>←</kbd> <kbd>→</kbd> between cards, <kbd>↓</kbd> leaves the row, <kbd>Tab</kbd> walks the controls of the open card, <kbd>Space</kbd> pauses, <kbd>Esc</kbd> folds the card, then closes the launcher. With nothing typed, a ringing card is selected first; once you type, the selection goes back to the first result (`fir` + <kbd>Enter</kbd> still opens Firefox).
 - **Stop and undo**: no question asked; the card says *Stopped · Undo* for 5 seconds, and <kbd>Enter</kbd> brings the timer back. Opening the launcher never silences the alarm.
 - **Motion**: every glass of the row flows while the launcher is open and stops when it closes. DMS's *Reduce motion*, or *Animate the sand* off, freezes them.
-- **Settings**, section **Launcher**: *Timers in the launcher* (the row itself), *While searching* (the row stays above the results while you type), *Favourites in the row*, *Animate the sand*. All on by default.
+- **Settings**, section **Launcher**: *Timers in the launcher* (the row itself), then, shown while it is on, *While searching* (the row stays above the results while you type), *Favourites in the row* and *Animate the sand*. All on by default.
 
 **What it needs.** The row uses *live launcher sections*, a DMS feature proposed upstream and not in a DMS release yet. Until a release includes it, `dms-launcher-patch` applies it to the installed DMS: a root install script, run once with `sudo`, checks the DMS version, applies the patch (or does nothing if it is already there, or stops cleanly if it does not fit), keeps a backup, and installs a dnf hook that applies it again after each DMS update. Without the feature, Sands works exactly as before and the row simply does not appear.
 
@@ -209,7 +209,7 @@ Nothing starts before <kbd>Enter</kbd>. Everything is read on your machine; Sand
 
 ## Settings
 
-The page has a left rail of sections (Getting started, Timers, Launcher, Appearance, Alerts & sounds, Advanced, Help) and a search bar on top; one section is shown at a time. Type a few letters of a name, a help line or a synonym (French works, small typos are forgiven): **Enter** opens the first result, jumps to its section and the setting fades in once. **Esc** clears the search, **Ctrl+F** or **/** focuses it. A setting with a real battery cost carries a chip (*High*, *Some* or *Light on battery*) and a one-line note. Nothing is built until the page opens; then every section is built once and only the current one is shown.
+The page has a left rail of sections (Getting started, Launcher, Appearance, Alerts & sounds, Advanced, Help) and a search bar on top; one section is shown at a time. Type a few letters of a name, a help line or a synonym (French works, small typos are forgiven): **Enter** opens the first result, jumps to its section and the setting fades in once. **Esc** clears the search, **Ctrl+F** or **/** focuses it. A setting with a real battery cost carries a chip (*High*, *Some* or *Light on battery*) and a one-line note. Nothing is built until the page opens; then every section is built once and only the current one is shown.
 
 | Setting | Description | Default |
 | --- | --- | --- |
