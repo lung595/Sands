@@ -267,7 +267,7 @@ Item {
                 Item {
                     id: sectionsHost
                     width: parent.width
-                    readonly property Item current: root.section === "start" ? startSection : root.section === "launcher" ? launcherSection : root.section === "appearance" ? appearanceSection : root.section === "alerts" ? alertsSection : root.section === "advanced" ? advancedSection : helpSection
+                    readonly property Item current: root.section === "start" ? startSection : root.section === "launcher" ? launcherSection : root.section === "appearance" ? appearanceSection : root.section === "alerts" ? alertsSection : root.section === "history" ? historySection : helpSection
 
                     StartSection {
                         id: startSection
@@ -288,9 +288,9 @@ Item {
                         soundOptions: root.soundOptions
                         daemon: root.daemon
                     }
-                    AdvancedSection {
-                        id: advancedSection
-                        visible: root.section === "advanced"
+                    HistorySection {
+                        id: historySection
+                        visible: root.section === "history"
                         daemon: root.daemon
                     }
                     HelpSection {

@@ -23,7 +23,7 @@ var SECTIONS = [
     { "id": "bar", "label": "Bar" },
     { "id": "desktop", "label": "Desktop" },
     { "id": "alerts", "label": "Alerts & sounds" },
-    { "id": "advanced", "label": "Advanced" },
+    { "id": "history", "label": "History" },
     { "id": "help", "label": "Help" }
 ];
 
@@ -122,8 +122,8 @@ var SETTINGS = [
       "help": "A timer that ended during sleep still rings if it ended less than this long ago",
       "words": ["sleep", "suspend", "wake", "away", "late", "veille", "réveil", "absence", "retard"] },
 
-    // Advanced
-    { "key": "eraseHistory", "section": "advanced", "label": "Erase history",
+    // History
+    { "key": "eraseHistory", "section": "history", "label": "Erase history",
       "help": "Empties the journal and the favourites at once; the file stays on this machine",
       "words": ["clear", "delete", "journal", "favourites", "privacy", "data", "effacer", "historique", "supprimer", "vider", "favoris"] },
 

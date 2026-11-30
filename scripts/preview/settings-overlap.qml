@@ -221,7 +221,7 @@ Item {
     }
 
     // Every section is opened in turn on every page and measured
-    readonly property var sectionIds: ["start", "launcher", "appearance", "alerts", "advanced", "help"]
+    readonly property var sectionIds: ["start", "launcher", "appearance", "alerts", "history", "help"]
     property int phase: -1
     property int leaves: 0
 

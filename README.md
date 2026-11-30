@@ -158,7 +158,7 @@ The sections of the rail, each with its settings in page order:
 | | Final countdown ticks | Off |
 | *Special cases* | Respect Do Not Disturb | On |
 | | Ring after sleep: a timer that ended during sleep rings if it ended less than 1, 5, 15 or 60 min ago, or never | 5 min |
-| Advanced | Erase history | Button |
+| History | Erase history | Button |
 | Help | *Copy report* (anonymous diagnostic report to the clipboard) and a GitHub mark that opens a new issue | - |
 
 ## Command line and keybindings

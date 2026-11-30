@@ -209,7 +209,7 @@ Nothing starts before <kbd>Enter</kbd>. Everything is read on your machine; Sand
 
 ## Settings
 
-The page has a left rail of sections (Getting started, Launcher, Appearance, Alerts & sounds, Advanced, Help) and a search bar on top; one section is shown at a time. Type a few letters of a name, a help line or a synonym (French works, small typos are forgiven): **Enter** opens the first result, jumps to its section and the setting fades in once. **Esc** clears the search, **Ctrl+F** or **/** focuses it. A setting with a real battery cost carries a chip (*High*, *Some* or *Light on battery*) and a one-line note. Nothing is built until the page opens; then every section is built once and only the current one is shown.
+The page has a left rail of sections (Getting started, Launcher, Appearance, Alerts & sounds, History, Help) and a search bar on top; one section is shown at a time. Type a few letters of a name, a help line or a synonym (French works, small typos are forgiven): **Enter** opens the first result, jumps to its section and the setting fades in once. **Esc** clears the search, **Ctrl+F** or **/** focuses it. A setting with a real battery cost carries a chip (*High*, *Some* or *Light on battery*) and a one-line note. Nothing is built until the page opens; then every section is built once and only the current one is shown.
 
 The tables below follow the page: one per section, the rows in the order you see them.
 
@@ -254,7 +254,7 @@ The last three show while *Timers in the launcher* is on.
 | Special cases | Respect Do Not Disturb | No sound; the pill still pulses | On |
 | | Ring after sleep | A timer that ended while the computer slept or the shell was off rings if it ended less than this long ago (Never, 1, 5, 15 or 60 min). Older: no sound, no dune, only a notification such as "Pasta finished at 02:14" and its journal line; it stays in the list as done | 5 min |
 
-**Advanced**
+**History**
 
 | Setting | Description | Default |
 | --- | --- | --- |
@@ -266,7 +266,7 @@ DMS's *Reduce motion* is respected: no floating, no spin or flip animation.
 
 ### Erasing the history
 
-In **Advanced**, **Erase history** deletes the file that holds the journal and the favourites, at once and without a question: both then show their empty state. The file is Sands' own, on this machine only; nothing is sent anywhere.
+In **History**, **Erase history** deletes the file that holds the journal and the favourites, at once and without a question: both then show their empty state. The file is Sands' own, on this machine only; nothing is sent anywhere.
 
 ### Sound
 

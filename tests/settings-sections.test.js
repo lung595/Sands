@@ -52,8 +52,8 @@ eq(S.SETTINGS.filter(s => !ids.includes(s.section)).map(s => s.key), [], "every 
 eq(S.SETTINGS.filter(s => !s.words.length || !s.help || !s.label).map(s => s.key), [], "label, help and words are filled");
 
 // Section order and the hidden rule
-eq(ids, ["start", "timers", "launcher", "focus", "appearance", "effects", "bar", "desktop", "alerts", "advanced", "help"], "section order");
-eq(S.visibleSections().map(s => s.id), ["start", "launcher", "appearance", "alerts", "advanced", "help"], "empty sections are hidden, order kept");
+eq(ids, ["start", "timers", "launcher", "focus", "appearance", "effects", "bar", "desktop", "alerts", "history", "help"], "section order");
+eq(S.visibleSections().map(s => s.id), ["start", "launcher", "appearance", "alerts", "history", "help"], "empty sections are hidden, order kept");
 // The rows of a section file come in the order of the table, so the search and the page agree
 const keysIn = n => [...sectionFile(n).matchAll(/settingKey:\s*"(\w+)"/g)].map(m => m[1]);
 for (const [n, id] of [["Launcher", "launcher"], ["Appearance", "appearance"], ["Alerts", "alerts"]])
@@ -61,6 +61,8 @@ for (const [n, id] of [["Launcher", "launcher"], ["Appearance", "appearance"], [
 
 // Helpers
 eq(S.sectionOf("volume"), "alerts", "section of a key");
+// The section that holds Erase history is named after what it holds
+eq([S.sectionOf("eraseHistory"), S.SECTIONS.find(s => s.id === "history").label, S.SECTIONS.some(s => /advanced/i.test(s.id + s.label))], ["history", "History", false], "History, not Advanced");
 eq(S.sectionOf("nope"), "", "unknown key has no section");
 eq(S.settingsOf("timers").map(s => s.key), [], "settings of a section, pending held back");
 eq(S.nextSection("start"), "launcher", "start of the list: the page opens on the launcher");

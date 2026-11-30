@@ -61,6 +61,7 @@ eq(Sec.SETTINGS.some(s => s.key === "endActions"), false, "no end-actions row");
 for (const q of ["end actions", "power off", "shutdown", "film", "commande", "éteindre", "mots"])
     eq(keys(q).includes("endActions"), false, "nothing for \"" + q + "\"");
 
+eq([first("history"), Se.find("history")[0].section], ["eraseHistory", "history"], "history finds the Erase history row, in the History section");
 // Ranking: a label hit beats a help hit
 eq(first("sound"), "sound", "label ranks first");
 // "add widget" (and its French) lands on Getting started first

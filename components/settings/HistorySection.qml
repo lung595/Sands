@@ -2,7 +2,8 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 
-// The "Advanced" section: what Sands keeps on this machine, and a way to erase it.
+// The "History" section: what Sands keeps on this machine (the journal and the
+// favourites, one file), and a way to erase it.
 Column {
     id: root
 
