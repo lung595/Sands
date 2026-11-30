@@ -134,12 +134,28 @@ Column {
     // The Island pour comes with Last grains. Its help line says where and when
     // the sand pours, or why it does not now.
     SwitchRow {
+        id: pourSetting
         settingKey: "pourFromIsland"
         // Not styleSetting.visible: that reads false while the section is hidden, and the row would only be placed after it opens
         visible: kindSetting.value === "dune" && styleSetting.shown === DuneStyles.POURS
         label: "Pour out of the Island"
         description: DuneStyles.pourNote(SettingsData.reduceMotion, value)
         defaultValue: true
+    }
+
+    // How solid the open sheet turns below its top, which keeps the Island's own look
+    SliderSetting {
+        settingKey: "pourOpacity"
+        // Same rule as the switch above, for the same reason
+        visible: kindSetting.value === "dune" && styleSetting.shown === DuneStyles.POURS && pourSetting.value === true
+        label: "Sheet opacity"
+        description: "The open sheet keeps the Island's look at the top, then turns this solid above the sand"
+        defaultValue: DuneStyles.SHEET_DEFAULT
+        minimum: DuneStyles.SHEET_MIN
+        maximum: 100
+        unit: "%"
+        leftIcon: "opacity"
+        rightIcon: "square"
     }
 
     // Every screen, the one in use when the timer ends, or one screen by name.

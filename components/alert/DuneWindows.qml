@@ -9,7 +9,7 @@ import "PourMotion.js" as Motion
 
 // Scene of the dune kind: one bottom-edge layer window per screen holding a
 // DuneBand, or, on a screen whose Island can pour (`island`), one window over
-// the whole screen holding a PourScene. It lives only inside the DuneAlert Loader, so nothing exists at
+// the whole screen holding a PourScene, the sand's sheet lent to that Island. It lives only inside the DuneAlert Loader, so nothing exists at
 // rest. Like every scene it honours dismiss() and emits finished.
 Item {
     id: root
@@ -26,9 +26,11 @@ Item {
     property bool ringing: true
     // When the timer the scene opened for rings, ms since the epoch
     property double endAt: 0
-    // Given by the wiring: screen name → { x, y, width, height, radius, color }
-    // of an Island the sand can leave from, or null
+    // Given by the wiring: screen name → { host, surface, content, controller,
+    // color, alpha } of an Island the sand can leave from, or null
     property var island: null
+    // How solid the open sheet turns above the sand, 0..1
+    property real sheetAlpha: 0.95
     // Read once, as the scene opens: an Island that moves or opens during the
     // alert does not swap the windows
     property var _islands: ({})
@@ -118,7 +120,6 @@ Item {
             required property var modelData
             readonly property var at: root._islands[modelData.name]
             property bool covered: false
-            Component.onCompleted: covered = CompositorService.fullscreenToplevelOnScreen(modelData)
             readonly property bool shown: root._shown
             onShownChanged: if (!shown)
                 pour.dismiss()
@@ -137,22 +138,86 @@ Item {
             // Above the Island, whatever layer its bar is on
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            // Only the buttons take clicks; everything else lets them through
-            mask: Region {
-                item: pour.actionsLive ? pour.actions : null
-            }
+            // Takes no clicks: the buttons are in the Island
+            mask: Region {}
 
             PourScene {
                 id: pour
                 anchors.fill: parent
-                island: Qt.rect(pwin.at.x, pwin.at.y, pwin.at.width, pwin.at.height)
-                islandRadius: pwin.at.radius
-                sheetColor: pwin.at.color
+                island: Qt.rect(pwin.sf.currentScreenX, pwin.sf.currentScreenY, pwin.sf.currentVisualWidth, pwin.sf.currentVisualHeight)
                 name: root.name
                 endAt: root.endAt
                 ringing: root.ringing
                 onStopRequested: root.stopRequested()
                 onExtendRequested: minutes => root.extendRequested(minutes)
+                // The sand is back up: the Island closes its sheet
+                onClosingChanged: if (closing)
+                    pwin.ctl.requestCollapse()
+            }
+
+            // The sheet the Island shows in place of its power menu for the
+            // length of the alert. DMS has no plugin face for the Island yet
+            // (2.2 brings one, see ROADMAP): like Shelf, Sands lends its own
+            // face to a slot and gives the slot back afterwards.
+            readonly property var sf: at.surface
+            readonly property var ctl: at.controller
+            property bool lent: false
+            property var original: null
+            Component {
+                id: face
+                PourFace {
+                    scene: pour
+                    controller: pwin.ctl
+                    liveWidth: pwin.sf.currentVisualWidth
+                    liveHeight: pwin.sf.currentVisualHeight
+                    islandColor: pwin.at.color
+                    islandAlpha: pwin.at.alpha
+                    sheetAlpha: root.sheetAlpha
+                    radius: pwin.ctl.cornerRadius ?? Theme.cornerRadius
+                }
+            }
+            function open() {
+                if (lent && !pour.closing && !ctl.expanded)
+                    ctl.requestActivity("powermenu", true, false);
+            }
+            Component.onCompleted: {
+                covered = CompositorService.fullscreenToplevelOnScreen(modelData);
+                original = at.content.powerMenuExpandedComponent;
+                at.content.powerMenuExpandedComponent = face;
+                lent = true;
+                open();
+            }
+            Component.onDestruction: {
+                lent = false;
+                try {
+                    if (ctl.expanded && ctl.activeActivity === "powermenu")
+                        ctl.requestCollapse();
+                    if (at.content.powerMenuExpandedComponent === face)
+                        at.content.powerMenuExpandedComponent = original;
+                } catch (e) {} // the Island left first (screen unplugged)
+            }
+            // Only Stop and +N min close the sheet: a click elsewhere does not
+            Binding {
+                target: pwin.at.host.dismissWindow ?? null
+                property: "visible"
+                value: false
+                when: pwin.lent && pwin.ctl.activeActivity === "powermenu"
+                restoreMode: Binding.RestoreBindingOrValue
+            }
+            // shortcut: a free-floating Island keeps its own outside-click catcher, which DMS does not expose; hide it too if someone asks
+            // Something else took the Island (a critical notification, the user's
+            // launcher): the sheet opens again once the Island is free
+            Connections {
+                target: pwin.ctl
+                function onExpandedChanged() {
+                    if (!pwin.ctl.expanded)
+                        reopen.restart();
+                }
+            }
+            Timer {
+                id: reopen
+                interval: 300
+                onTriggered: pwin.open()
             }
         }
     }

@@ -69,3 +69,12 @@ function resolve(value) {
             return value;
     return DEFAULT;
 }
+
+// See-through of the open pour sheet below its top, from the saved percent.
+// A missing or damaged value draws the default 95 %.
+var SHEET_MIN = 40;
+var SHEET_DEFAULT = 95;
+function sheetAlpha(percent) {
+    const n = typeof percent === "number" ? percent : NaN;
+    return (n >= SHEET_MIN && n <= 100 ? n : SHEET_DEFAULT) / 100;
+}

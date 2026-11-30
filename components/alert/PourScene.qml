@@ -1,25 +1,23 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
-import qs.Widgets
 import "../daemon/PlainText.js" as PlainText
 import "PourMotion.js" as M
 import "SandTint.js" as Tint
 
-// The Island pour, drawn over a whole screen: a sheet grows out of the Island
-// (half open for the last seconds, open at the ring), its sand falls through
-// its bottom edge and heaps into the dune; Stop sends the sand back up.
-// Pure of windows, so the layer host, the preview and the tests use the same
-// item. Cost rules as for the band: one plain Timer advances the clock (no QML
-// animation loops), it stops by itself once the sand has settled, and only the
-// sheet, a column under it and a band at the bottom are ever repainted.
+// The Island pour, the part over the whole screen: the Island opens its own
+// sheet (PourFace, half open for the last seconds, open at the ring), the sand
+// falls through its bottom edge and heaps into the dune; Stop sends the sand
+// back up. This item keeps the clock both share. Pure of windows, so the layer
+// host, the preview and the tests use the same item. Cost rules as for the
+// band: one plain Timer advances the clock (no QML animation loops), it stops
+// by itself once the sand has settled, and only a column under the Island and
+// a band at the bottom are ever repainted.
 Item {
     id: scene
 
-    // The Island at rest, in this item's coordinates, and its look
+    // The Island as it is drawn now, in this item's coordinates
     property rect island: Qt.rect(0, 0, 208, 40)
-    property real islandRadius: 20
-    property color sheetColor: Theme.surface
     // Name of the timer; a typed em or en dash becomes a plain hyphen
     property string name: ""
     // The stopped timer leaves the list before the sand is back up: keep its name to the end
@@ -32,8 +30,7 @@ Item {
     // False for the last seconds, true from the ring
     property bool ringing: false
 
-    // The row of buttons, the only part that takes clicks
-    readonly property alias actions: actionRow
+    // The buttons of the sheet take clicks
     readonly property bool actionsLive: _rung && st.s < 0 && st.open > 0.6
     readonly property bool animating: clock.running
     readonly property var st: M.stateAt(t, _ringAt, _rung, _stopAt, fall)
@@ -66,6 +63,8 @@ Item {
     onRingingChanged: if (ringing)
         _ring()
     Component.onCompleted: {
+        _restW = island.width;
+        _restBottom = island.y + island.height;
         _lastName = name;
         _t0 = Date.now();
         if (ringing)
@@ -88,20 +87,18 @@ Item {
     }
 
     readonly property real cx: island.x + island.width / 2
-    readonly property real topY: island.y
-    readonly property real openW: Math.min(640, width - 16)
-    readonly property real halfW: Math.min(openW, Math.max(320, island.width))
-    readonly property real sheetW: island.width + (halfW - island.width) * st.half + (openW - halfW) * st.open - (openW - island.width) * st.closed
-    readonly property real sheetH: island.height + 65 * st.half + 134 * st.open - 100 * st.slim - 99 * st.closed
-    readonly property real sheetR: Math.min(sheetH / 2, islandRadius + (26 - islandRadius) * M.clamp(st.half - st.closed))
-    readonly property real chamberTop: topY + 52 + 16 * st.open
-    readonly property real floorY: topY + sheetH - 12
-    // Where the sand leaves the sheet: its plain bottom edge
-    readonly property real exitY: topY + sheetH
+    // Where the sand leaves the Island: the bottom edge of its sheet, as it opens
+    readonly property real exitY: island.y + island.height
+    // The Island at rest, read once as the scene opens
+    property real _restW: 208
+    property real _restBottom: 40
     // Seconds from the open sheet to the floor of the screen
-    readonly property real fall: M.fallT(height - 24 - (topY + island.height + 199))
-    // The sheet covers the Island only while it is larger than it
-    readonly property real sheetOpacity: M.clamp(st.half * 8) * (1 - M.smooth((st.s - M.CLOSE_S - 0.45) / 0.25))
+    readonly property real fall: M.fallT(height - 24 - (_restBottom + 199))
+    // The sheet the Island opens to: half open for the last seconds, open at
+    // the ring, slimmer once the sand is out. Steps, the Island animates between them
+    readonly property size faceSize: !_rung ? Qt.size(Math.max(320, _restW), 104) : st.slim < 0.5 ? Qt.size(640, 238) : Qt.size(640, 138)
+    // The sand is back up: the Island closes its sheet
+    readonly property bool closing: st.s >= M.CLOSE_S
 
     function _rgb(c) {
         return {
@@ -237,274 +234,6 @@ Item {
                     continue;
                 c.fillStyle = scene.sand[i % 3 === 0 ? 3 : 0];
                 c.fillRect(x, height - h * M.rnd(i + 2000) * 0.96, 2, 2);
-            }
-        }
-    }
-
-    // The sheet: body, glass chamber and the sand left in it
-    Canvas {
-        id: sheet
-        x: scene.cx - width / 2
-        y: scene.topY
-        width: 760
-        height: 340
-        opacity: scene.sheetOpacity
-        property real tt: scene.t
-        onTtChanged: requestPaint()
-
-        function box(c, x, y, w, h, rt, rb) {
-            c.beginPath();
-            c.moveTo(x + rt, y);
-            c.lineTo(x + w - rt, y);
-            c.arc(x + w - rt, y + rt, rt, -Math.PI / 2, 0, false);
-            c.lineTo(x + w, y + h - rb);
-            c.arc(x + w - rb, y + h - rb, rb, 0, Math.PI / 2, false);
-            c.lineTo(x + rb, y + h);
-            c.arc(x + rb, y + h - rb, rb, Math.PI / 2, Math.PI, false);
-            c.lineTo(x, y + rt);
-            c.arc(x + rt, y + rt, rt, Math.PI, Math.PI * 1.5, false);
-            c.closePath();
-        }
-
-        onPaint: {
-            const c = getContext("2d");
-            c.reset();
-            const st = scene.st, m = width / 2, W = scene.sheetW, H = scene.sheetH, r = scene.sheetR;
-            const xl = m - W / 2, xr = m + W / 2;
-            // An Island that touches the top edge keeps its square top corners
-            box(c, xl, 0, W, H, scene.topY <= 1 ? 0 : r, r);
-            c.fillStyle = scene.sheetColor;
-            c.fill();
-
-            const cl = xl + 14, cr = xr - 14, ct = scene.chamberTop - scene.topY, cb = scene.floorY - scene.topY, ch = cb - ct;
-            if (ch < 4)
-                return;
-            const rr = Math.min(18, ch / 2);
-            c.save();
-            box(c, cl, ct, cr - cl, ch, rr, rr);
-            c.clip();
-            const glass = c.createLinearGradient(0, ct, 0, cb);
-            glass.addColorStop(0, Qt.darker(scene.sheetColor, 1.8));
-            glass.addColorStop(1, Qt.lighter(scene.sheetColor, 1.2));
-            c.fillStyle = glass;
-            c.fillRect(cl, ct, cr - cl, ch);
-
-            // The level drops and a crater widens over the way out
-            const pouring = scene._rung && scene.t > st.from;
-            const lh = Math.max(st.level * 0.74 * ch, st.resid);
-            const kc = !pouring ? 0 : st.s > 0 ? 0.92 * (1 - M.smooth(st.s / 0.3)) : 0.92 * M.smooth((scene.t - st.from) / 0.3);
-            const wc = 50 + 230 * (1 - st.level);
-            const top = x => cb - lh * (1 - kc * Math.exp(-Math.pow((x - m) / wc, 2))) - 1.5 * Math.sin(x * 0.05 + 1);
-            for (let pass = 0; pass < 2; pass++) {
-                c.beginPath();
-                c.moveTo(cl, cb);
-                for (let x = cl; x <= cr; x += 4)
-                    c.lineTo(x, pass === 0 ? top(x) : cb - (cb - top(x)) * 0.46);
-                c.lineTo(cr, cb);
-                c.closePath();
-                c.fillStyle = scene.sand[pass === 0 ? 2 : 1];
-                c.fill();
-            }
-            c.globalAlpha = 0.4;
-            for (let i = 0; i < 110; i++) {
-                const x = cl + M.rnd(i + 40) * (cr - cl);
-                c.fillStyle = scene.sand[i % 3 === 0 ? 3 : 0];
-                c.fillRect(x, cb - M.rnd(i + 900) * (cb - top(x)) * 0.94, 2, 2);
-            }
-            // A slant of light on the glass
-            c.globalAlpha = 0.05;
-            c.fillStyle = "#ffffff";
-            c.beginPath();
-            c.moveTo(cl + 30, ct);
-            c.lineTo(cl + 90, ct);
-            c.lineTo(cl + 40, cb);
-            c.lineTo(cl - 20, cb);
-            c.closePath();
-            c.fill();
-            c.restore();
-            c.globalAlpha = 0.6;
-            c.strokeStyle = Theme.outlineVariant;
-            c.lineWidth = 1;
-            box(c, cl + 0.5, ct + 0.5, cr - cl - 1, ch - 1, rr, rr);
-            c.stroke();
-        }
-    }
-
-    // What the sheet says
-    Item {
-        x: scene.cx - width / 2
-        y: scene.topY
-        width: scene.sheetW
-        height: scene.sheetH
-        clip: true
-        opacity: scene.sheetOpacity
-
-        // The last seconds: a large digit that beats once per second
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 3
-            height: 46
-            spacing: 14
-            opacity: scene._rung ? 1 - M.clamp((scene.t - scene._ringAt) / 0.12) : M.clamp(scene.st.half * 2 - 0.5)
-
-            StyledText {
-                readonly property real secs: Math.max(0.001, scene._ringAt - scene.t)
-                anchors.verticalCenter: parent.verticalCenter
-                width: 50
-                horizontalAlignment: Text.AlignHCenter
-                text: Math.ceil(secs)
-                font.pixelSize: 40
-                font.weight: Font.ExtraBold
-                color: Theme.primary
-                scale: 1 + 0.28 * (1 - M.spring(Math.ceil(secs) - secs, 0.5, 30))
-            }
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                StyledText {
-                    width: Math.min(implicitWidth, 180)
-                    text: scene.shownName
-                    font.pixelSize: Theme.fontSizeMedium
-                    font.weight: Font.DemiBold
-                    color: Theme.surfaceText
-                    elide: Text.ElideRight
-                }
-                StyledText {
-                    text: "seconds left"
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
-                }
-            }
-        }
-
-        // Ringing: the name and the actions
-        Item {
-            width: scene.openW
-            height: 52
-            y: 6
-            anchors.horizontalCenter: parent.horizontalCenter
-            opacity: M.clamp((scene.st.open - 0.35) * 2.5) * (1 - M.clamp((scene.st.s - M.CLOSE_S + 0.2) / 0.15))
-
-            Rectangle {
-                id: badge
-                x: 18
-                anchors.verticalCenter: parent.verticalCenter
-                width: 40
-                height: 40
-                radius: 20
-                color: Theme.primaryContainer
-                DankIcon {
-                    anchors.centerIn: parent
-                    name: "hourglass_bottom"
-                    size: 22
-                    color: Theme.primary
-                }
-            }
-            Column {
-                anchors.left: badge.right
-                anchors.leftMargin: Theme.spacingM
-                anchors.right: actionRow.left
-                anchors.rightMargin: Theme.spacingM
-                anchors.verticalCenter: parent.verticalCenter
-                StyledText {
-                    width: parent.width
-                    text: scene.shownName
-                    font.pixelSize: Theme.fontSizeXLarge
-                    font.weight: Font.Bold
-                    color: Theme.surfaceText
-                    elide: Text.ElideRight
-                }
-                StyledText {
-                    text: "Done"
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
-                }
-            }
-            Row {
-                id: actionRow
-                anchors.right: parent.right
-                anchors.rightMargin: 18
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spacingS
-
-                Repeater {
-                    model: [1, 5]
-                    Rectangle {
-                        id: chip
-                        required property int modelData
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 76
-                        height: 36
-                        radius: chipArea.pressed ? 10 : 18
-                        color: chipArea.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-                        Accessible.role: Accessible.Button
-                        Accessible.name: "Add " + modelData + " min"
-                        Behavior on radius {
-                            NumberAnimation {
-                                duration: 150
-                            }
-                        }
-                        StyledText {
-                            anchors.centerIn: parent
-                            text: "+" + chip.modelData + " min"
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.weight: Font.DemiBold
-                            color: Theme.surfaceText
-                        }
-                        MouseArea {
-                            id: chipArea
-                            anchors.fill: parent
-                            enabled: scene.actionsLive
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: scene.extendRequested(chip.modelData)
-                        }
-                    }
-                }
-                // Pressed, the pill squares up
-                Rectangle {
-                    width: 98
-                    height: 40
-                    radius: stopArea.pressed ? 11 : 20
-                    scale: stopArea.pressed ? 0.94 : 1
-                    color: Theme.primary
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Stop"
-                    Behavior on radius {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: 150
-                        }
-                    }
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: Theme.spacingXS
-                        DankIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "stop"
-                            size: 20
-                            filled: true
-                            color: Theme.onPrimary
-                        }
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "Stop"
-                            font.pixelSize: Theme.fontSizeMedium
-                            font.weight: Font.Bold
-                            color: Theme.onPrimary
-                        }
-                    }
-                    MouseArea {
-                        id: stopArea
-                        anchors.fill: parent
-                        enabled: scene.actionsLive
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: scene.stopRequested()
-                    }
-                }
             }
         }
     }

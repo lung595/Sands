@@ -16,6 +16,7 @@ Item {
     property bool ringing: true
     property double endAt: 0
     property var island: null
+    property real sheetAlpha: 0.95
 
     signal finished
     signal stopRequested

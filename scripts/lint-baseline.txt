@@ -88,6 +88,7 @@ components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
+components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/daemon/AlarmSound.qml	signal-handler-parameters	Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?	onExited
 components/daemon/AlarmSound.qml	signal-handler-parameters	Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?	onExited
 components/daemon/HistoryStore.qml	missing-property	Member "_maybeFinish" not found on type "Process"	_maybeFinish
@@ -175,6 +176,7 @@ tests/qml/tst_alertScreens.qml	unqualified	Unqualified access	check
 tests/qml/tst_alertScreens.qml	unqualified	Unqualified access	check
 tests/qml/tst_alertScreens.qml	unqualified	Unqualified access	failed
 tests/qml/tst_alertScreens.qml	unqualified	Unqualified access	failed
+tests/qml/tst_duneWindowsLoads.qml	import	File or directory you are trying to import does not exist: tests/qml/components/alert.	import
 tests/qml/tst_haloAlert.qml	import	DuneAlert was not found. Did you add all imports and dependencies?	DuneAlert
 tests/qml/tst_haloAlert.qml	import	File or directory you are trying to import does not exist: tests/qml/components/alert.	import
 tests/qml/tst_historyStore.qml	import	HistoryStore was not found. Did you add all imports and dependencies?	HistoryStore
@@ -187,6 +189,7 @@ tests/qml/tst_noticeRunner.qml	import	NoticeRunner was not found. Did you add al
 tests/qml/tst_pillClock.qml	import	PillClock was not found. Did you add all imports and dependencies?	PillClock
 tests/qml/tst_pourAlert.qml	import	DuneAlert was not found. Did you add all imports and dependencies?	DuneAlert
 tests/qml/tst_pourAlert.qml	import	File or directory you are trying to import does not exist: tests/qml/components/alert.	import
+tests/qml/tst_pourAlert.qml	import	PourFace was not found. Did you add all imports and dependencies?	PourFace
 tests/qml/tst_pourAlert.qml	import	PourScene was not found. Did you add all imports and dependencies?	PourScene
 tests/qml/tst_pourAlert.qml	unqualified	unknown grouped property scope anchors.	anchors
 tests/qml/tst_pourAlert.qml	unresolved-type	Type anchors is used but it is not resolved	anchors

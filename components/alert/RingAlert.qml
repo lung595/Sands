@@ -37,31 +37,50 @@ Item {
     readonly property var closing: Lifecycle.closing(engine.timers, engine.now)
     readonly property int _closingId: closing ? closing.id : -1
 
-    // Where the Island of a screen sits at rest, or null when the sand cannot
-    // leave from it. DMS has no plugin interface for the Island: every internal
-    // read here is checked first, so a DMS that renames one keeps the plain dune.
+    // The Island of a screen the sand can leave from, or null. DMS 2.1 has no
+    // plugin interface for the Island: Sands lends its sheet to the power menu
+    // slot (DuneWindows). Every internal read here is checked first, so a DMS
+    // that renames one keeps the plain dune.
     function _island(name) {
         if (!pours || typeof IslandHostRegistry === "undefined")
             return null;
         const hosts = Object.values(IslandHostRegistry.hosts ?? {});
         for (let i = 0; i < hosts.length; i++) {
-            const h = hosts[i], sf = h?.surface;
-            // shortcut: top edge only and a closed Island, add the other edges when someone asks
-            if (h?.screen?.name !== name || h.edge !== "top" || h.expanded !== false || !sf)
+            const h = hosts[i], sf = h?.surface, c = h?.islandController;
+            // shortcut: top edge only, add the other edges when someone asks
+            if (h?.screen?.name !== name || h.edge !== "top" || !sf || typeof sf.currentScreenX !== "number" || typeof sf.currentScreenY !== "number" || !(sf.currentVisualWidth > 0))
                 continue;
-            const x = sf.currentScreenX, y = sf.currentScreenY, w = sf.currentVisualWidth, ht = sf.currentVisualHeight;
-            if (typeof x !== "number" || typeof y !== "number" || !(w > 0) || !(ht > 0))
+            if (!["requestActivity", "requestCollapse", "markVisualsReady", "setVisualsReady", "setPowerMenuContentWidth", "setDestinationContentHeight"].every(f => typeof c?.[f] === "function") || typeof c.expanded !== "boolean" || typeof c.activeActivity !== "string" || !c.destinationState?.powermenu)
                 continue;
-            const c = sf.effectiveSurfaceColor ?? Theme.surface;
+            // An Island open on something else (the launcher…) keeps it: plain dune
+            if (c.expanded && c.activeActivity !== "powermenu")
+                continue;
+            const content = _contentOf(sf);
+            if (!content)
+                continue;
+            const col = sf.effectiveSurfaceColor ?? Theme.surface;
             return {
-                "x": x,
-                "y": y,
-                "width": w,
-                "height": ht,
-                "radius": typeof sf.currentSurfaceRadius === "number" ? Math.min(sf.currentSurfaceRadius, ht / 2) : ht / 2,
-                // Opaque: the sheet hides the Island it grows out of
-                "color": Qt.rgba(c.r, c.g, c.b, 1)
+                "host": h,
+                "surface": sf,
+                "content": content,
+                "controller": c,
+                // The sheet turns this colour solid above the sand, over the Island's own see-through
+                "color": Qt.rgba(col.r, col.g, col.b, 1),
+                "alpha": col.a
             };
+        }
+        return null;
+    }
+    function _contentOf(node) {
+        if (!node)
+            return null;
+        if (node.powerMenuExpandedComponent !== undefined)
+            return node;
+        const kids = node.children ?? [];
+        for (let i = 0; i < kids.length; i++) {
+            const found = _contentOf(kids[i]);
+            if (found)
+                return found;
         }
         return null;
     }
@@ -192,6 +211,7 @@ Item {
             ringing: !alert.peeking
             endAt: root.closing ? root.closing.endAt : 0
             island: name => root._island(name)
+            sheetAlpha: Styles.sheetAlpha(root._read("pourOpacity", Styles.SHEET_DEFAULT))
             // "+1 min" on a ringing timer restarts it for that long; the ring ends and the sand goes back up
             onExtendRequested: minutes => {
                 if (alert.testing)

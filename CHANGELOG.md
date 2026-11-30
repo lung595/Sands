@@ -3,6 +3,16 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **The Island pour now opens the real DMS Island** instead of drawing a copy over it. The sheet takes the Island's own colour, blur, shadow, corners and notch, whatever the theme. DMS 2.1 has no plugin interface for the Island, so, like Shelf, Sands lends its face to the Island's power menu slot for the length of the alert and gives it back afterwards. Every internal it uses is checked first; a DMS that renames one keeps the plain dune. The sheet stays open until **Stop**, **+1 min** or **+5 min**: an outside click does not close it, and it opens again once the Island is free if something else took it. The glass chamber now sits an even 6 px from the sides and the bottom, its corners following the sheet's. DMS 2.2 brings an official interface (see ROADMAP). Face in `components/alert/PourFace.qml`, lend and give back in `DuneWindows.qml`, lookup in `RingAlert._island`; covered by `tests/qml/tst_pourAlert.qml`, preview `scripts/preview/pour.qml`.
+
+### Added
+
+- Settings, *Alerts & sounds*: **Sheet opacity**, under **Pour out of the Island** and shown while it is on (`pourOpacity`, 40 to 100 %, default 95). The top of the open Island keeps its own look; the sheet turns this solid above the sand. Found by the search ("opacity", "opacité") and reported in the diagnostic report. Rule in `DuneStyles.sheetAlpha`; covered by `tests/dune-styles.test.js`, `tests/settings-search.test.js`, `tests/settings-sections.test.js` and `tests/qml-page/tst_alertRows.qml`.
+
 ## 2.0.0 - 2026-11-30
 
 ### Added

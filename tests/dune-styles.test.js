@@ -10,6 +10,7 @@ eq(S.STYLES.every(s => s.help.length > 0 && !/[—–]/.test(s.help + s.label)),
 eq(S.DEFAULT, "grains", "default is grains");
 for (const v of ["grains", "wind", "wave"]) eq(S.resolve(v), v, "keeps " + v);
 for (const v of [undefined, null, "", "Wave", "sand", 3]) eq(S.resolve(v), "grains", "falls back from " + String(v));
+for (const [v, a] of [[90, 0.9], [40, 0.4], [100, 1], [undefined, 0.95], [39, 0.95], [101, 0.95], ["70", 0.95], [NaN, 0.95]]) eq(S.sheetAlpha(v), a, "sheet see-through from " + String(v));
 
 // Which styles have a scene today, and what the settings cards say about the others
 const GLib = imports.gi.GLib;

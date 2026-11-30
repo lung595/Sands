@@ -56,6 +56,7 @@ var SETTINGS = {
     "alertScreen": ["all", "focused"],
     "duneStyle": ["grains", "wind", "wave"],
     "pourFromIsland": "bool",
+    "pourOpacity": "int",
     "duneOverFullscreen": "bool",
     "alertWhen": ["muted", "always"],
     "ringDuration": "int",

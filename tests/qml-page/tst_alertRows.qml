@@ -297,6 +297,20 @@ Item {
             verify(sw.visible);
         }
 
+        // "Sheet opacity": 95 % by default, under the pour switch, gone with it
+        function test_sheetOpacityFollowsThePourSwitch() {
+            const sl = row("pourOpacity");
+            compare(sl.label, "Sheet opacity");
+            compare(sl.defaultValue, 95);
+            compare(sl.minimum, 40);
+            wait(50);
+            verify(sl.visible && sl.y > row("pourFromIsland").y && sl.y < row("alertScreen").y, "right under the pour switch");
+            row("pourFromIsland").value = false;
+            verify(!sl.visible, "no pour, no sheet");
+            row("pourFromIsland").value = true;
+            verify(sl.visible);
+        }
+
         function test_savedStyleShowsItsOwnCard() {
             tryCompare(row("duneStyle", oldSection), "ready", true);
             compare(row("duneStyle", oldSection).value, "wind");

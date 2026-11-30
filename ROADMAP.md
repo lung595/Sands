@@ -53,6 +53,8 @@ The modules are in 1.7.0 and tested, but the views do not use them yet (see the 
 
 The *Timers* row needs *live launcher sections* in DMS, which plugins use to show a row that updates while the launcher is open. The change is proposed upstream. It covers Spotlight and the island launcher, not the app drawer. Until a DMS release includes it, the `dms-launcher-patch` tool applies it locally and a dnf hook applies it again after each DMS update. Without it, Sands works as before and the row does not show.
 
+The Island pour needs a plugin interface for the Island, and DMS 2.1 has none. Like Shelf, Sands borrows the Island's power menu sheet for the length of the alert and gives it back afterwards. DMS 2.2 adds an official one: live activities that plugins publish through `IslandActivityService`, drawn with their own faces. **When DMS 2.2 is released, Sands moves the pour to it** and drops the borrowed sheet. The sheet must still stay open until Stop or +1 min, as it does today.
+
 ## Later
 
 - **More input languages**: the launcher understands English and French today. Other languages are added on request: [open an issue](https://github.com/lung595/Sands/issues) to ask for yours.
