@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import "../../scripts/preview/mock"
 import "../../components/settings"
+import "../../components/settings/Sections.js" as Sections
 
 // The visual alert rows of "Alerts & sounds" with real clicks: the three kind
 // cards, the screen list ("Show on"), the dune style cards (each of the three styles can be picked), the
@@ -107,6 +108,7 @@ Item {
             row("alertKind").value = "dune";
             row("duneStyle").value = "grains";
             row("alertScreen").value = "all";
+            row("sound").value = "default";
             section.screens = root.twoScreens;
             fake.haloAvailable = true;
             fake.alertShowing = false;
@@ -126,8 +128,28 @@ Item {
             verify(r.visible && r.height > 0);
             compare(dropdown("alertScreen").currentValue, "All screens");
             compare(dropdown("alertScreen").options, ["All screens", "Active screen", "Wide 27 (DP-2)", "HDMI-A-1"]);
-            // Right under the kind cards, above the dune style
-            verify(r.y > row("alertKind").y && r.y < row("duneStyle").y);
+            // The look first (kind, style), then where and when
+            wait(50);
+            verify(r.y > row("duneStyle").y && r.y < row("alertWhen").y);
+        }
+
+        // Every row sits on the page in the order of the table, under its group title
+        function test_rowsFollowTheTable() {
+            row("sound").value = "custom";
+            // The column places its rows one tick after one shows or hides
+            wait(50);
+            const keys = Sections.settingsOf("alerts").map(s => s.key);
+            const ys = keys.map(k => row(k).mapToItem(section, 0, 0).y);
+            for (let i = 1; i < keys.length; i++)
+                verify(ys[i] > ys[i - 1], keys[i] + " comes after " + keys[i - 1]);
+            const title = t => find(section, c => c.text === t && c.Accessible.role === Accessible.Heading);
+            const groups = [["On screen", "alertKind"], ["Sound", "sound"], ["Special cases", "respectDnd"]];
+            let last = row("testAlarm").y;
+            for (const g of groups) {
+                verify(title(g[0]) !== null, g[0] + " has its title");
+                verify(title(g[0]).y > last && title(g[0]).y < row(g[1]).y, g[0] + " sits above " + g[1]);
+                last = row(g[1]).y;
+            }
         }
 
         function test_screenRowSavesTheChoice() {

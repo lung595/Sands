@@ -96,8 +96,13 @@ eq([Pl.inBar(undefined, "smartTimer"), Pl.inBar([], "smartTimer"), Pl.inBar("sma
 // the keys the daemon reads (RingAlert.qml) and the defaults of the pure rules
 const P = load("components/alert/AlertPolicy.js");
 const D = load("components/alert/DuneStyles.js");
-const alertKeys = ["alertKind", "alertScreen", "duneStyle", "duneOverFullscreen", "alertWhen", "testAlarm"];
-eq(S.settingsOf("alerts").map(s => s.key).slice(0, 6), alertKeys, "the visual alert rows come first, in page order");
+const alertKeys = ["testAlarm", "alertKind", "duneStyle", "alertScreen", "alertWhen", "duneOverFullscreen", "notify"];
+eq(S.settingsOf("alerts").map(s => s.key).slice(0, 7), alertKeys, "the test, then what shows on screen, in page order");
+eq(S.settingsOf("alerts").map(s => s.key).slice(7), ["sound", "customSound", "volume", "rampUp", "ringDuration", "tick", "respectDnd", "wakeRingMinutes"], "then the sound, then the special cases");
+// The three groups of the section, in order, with the test button above them
+const alertsQml = sectionFile("Alerts");
+const at = t => alertsQml.indexOf(t);
+eq(['TestAlarmRow {', 'text: "On screen"', 'settingKey: "alertKind"', 'settingKey: "notify"', 'text: "Sound"', 'settingKey: "sound"', 'settingKey: "tick"', 'text: "Special cases"', 'settingKey: "respectDnd"', 'settingKey: "wakeRingMinutes"'].map(at).every((p, i, all) => p >= 0 && (i === 0 || p > all[i - 1])), true, "test button, On screen, Sound, Special cases");
 const ring = file("components/alert/RingAlert.qml");
 const read = [...ring.matchAll(/_read\("(\w+)"/g)].map(m => m[1]);
 eq(["alertKind", "alertScreen", "duneStyle", "duneOverFullscreen", "alertWhen"].filter(k => !read.includes(k)), [], "every saved alert key is read by the daemon");

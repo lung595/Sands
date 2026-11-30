@@ -128,6 +128,7 @@ Sands/
 │   │                           #   MotionClock (the one Timer), Turn (flip, wild), SandLevel (eased level), SandStream (grains),
 │   │                           #   Glass (the glass canvas), Halos/Halo, Shadow, GotSlot (Loader)/GotLayer/GotBack/GotFront/GotPalette (Glass of Time)
 │   ├── settings/               # Sections.js (settings table, helpers), Search.js (search)   (tested)
+│   │                           #   one file per section of the rail (StartSection, LauncherSection, AppearanceSection, AlertsSection, AdvancedSection, HelpSection); rows: SwitchRow, ChoiceRow, CardChoice; GroupTitle titles a group of rows inside a long section
 │   │                           #   "Copy report" row: CopyReport (row), ReportButton (an OutlineButton with its check and heap), ReportMark (GitHub link), ReportRow.js (words and states, tested)
 │   ├── FocusRing.qml, Press.js # the keyboard focus ring; keys, target size and fades of the hand-drawn controls
 │   ├── ProgressRing.qml        # the ring used in the pill and lists

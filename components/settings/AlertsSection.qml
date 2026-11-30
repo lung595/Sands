@@ -10,9 +10,11 @@ import "../daemon/Lifecycle.js" as Lifecycle
 import "../"
 import "../Press.js" as Press
 
-// The "Alerts & sounds" section: what is drawn and what rings when a timer
-// ends, how loud, for how long. The visual alert itself lives in the daemon
-// (RingAlert): this section only saves the choices and asks for a test.
+// The "Alerts & sounds" section: the test button, then three groups. On
+// screen (the visual alert and the notification), Sound (which one, how loud,
+// for how long) and Special cases (Do Not Disturb, after sleep). The visual
+// alert itself lives in the daemon (RingAlert): this section only saves the
+// choices and asks for a test.
 Column {
     id: root
 
@@ -28,6 +30,19 @@ Column {
 
     // Without a daemon nothing says otherwise: the card stays usable
     readonly property bool haloAvailable: !root.daemon || root.daemon.haloAvailable !== false
+
+    // First, so the choices below can be tried without scrolling back
+    TestAlarmRow {
+        ready: root.daemon !== null && root.daemon.alertShowing !== true
+        onTestRequested: {
+            root.daemon.previewSound(root.daemon.soundPath(soundSetting.value, customSetting.value));
+            root.daemon.testAlert();
+        }
+    }
+
+    GroupTitle {
+        text: "On screen"
+    }
 
     CardChoice {
         id: kindSetting
@@ -103,17 +118,6 @@ Column {
         }
     }
 
-    // Every screen, the one in use when the timer ends, or one screen by name.
-    // A saved screen that is unplugged stays listed; the alert then goes to all.
-    ChoiceRow {
-        settingKey: "alertScreen"
-        visible: kindSetting.value !== "none"
-        label: "Show on"
-        description: "Which screen the alert is drawn on. A screen that is unplugged gives all screens"
-        options: AlertPolicy.screenChoices(root.screens, value)
-        defaultValue: "all"
-    }
-
     // Three styles, one card each. A style whose scene is not written yet is
     // greyed and cannot be picked; a saved one is shown as what is really drawn.
     CardChoice {
@@ -126,19 +130,22 @@ Column {
         options: DuneStyles.choices()
     }
 
-    SwitchRow {
-        settingKey: "duneOverFullscreen"
-        visible: kindSetting.value === "dune"
-        label: "Show above full screen"
-        description: "The dune also rises over a full-screen window, such as a video or a game"
-        defaultValue: false
+    // Every screen, the one in use when the timer ends, or one screen by name.
+    // A saved screen that is unplugged stays listed; the alert then goes to all.
+    ChoiceRow {
+        settingKey: "alertScreen"
+        visible: kindSetting.value !== "none"
+        label: "Show on"
+        description: "Which screen the alert is drawn on. A screen that is unplugged gives all screens"
+        options: AlertPolicy.screenChoices(root.screens, value)
+        defaultValue: "all"
     }
 
     ChoiceRow {
         settingKey: "alertWhen"
         visible: kindSetting.value !== "none"
         label: "Show the visual alert"
-        description: "With the sound, or only in its place"
+        description: "Every time, or only when the alarm cannot be heard"
         options: [
             {
                 "label": "Every time",
@@ -150,6 +157,25 @@ Column {
             }
         ]
         defaultValue: "always"
+    }
+
+    SwitchRow {
+        settingKey: "duneOverFullscreen"
+        visible: kindSetting.value === "dune"
+        label: "Show above full screen"
+        description: "The dune also rises over a full-screen window, such as a video or a game"
+        defaultValue: false
+    }
+
+    SwitchRow {
+        settingKey: "notify"
+        label: "Notification when done"
+        description: "With “Stop” and “+5 min” buttons: handy in fullscreen, when the bar is hidden"
+        defaultValue: true
+    }
+
+    GroupTitle {
+        text: "Sound"
     }
 
     ChoiceRow {
@@ -176,14 +202,6 @@ Column {
         iconName: "play_arrow"
         enabled: root.daemon !== null
         onClicked: root.daemon.previewSound(root.daemon.soundPath(soundSetting.value, customSetting.value))
-    }
-
-    TestAlarmRow {
-        ready: root.daemon !== null && root.daemon.alertShowing !== true
-        onTestRequested: {
-            root.daemon.previewSound(root.daemon.soundPath(soundSetting.value, customSetting.value));
-            root.daemon.testAlert();
-        }
     }
 
     SliderSetting {
@@ -214,19 +232,6 @@ Column {
         unit: "s"
     }
 
-    // Choices 0 (never), 1, 5, 15, 60: a list of the exact choices, so what
-    // is shown is always what is used
-    ChoiceRow {
-        settingKey: "wakeRingMinutes"
-        label: "Ring after sleep"
-        description: "A timer that finished during sleep rings if it is less than this old"
-        defaultValue: "5"
-        options: Lifecycle.WAKE_CHOICES.map(m => ({
-                    label: m === 0 ? "Never" : m + " min",
-                    value: String(m)
-                }))
-    }
-
     SwitchRow {
         settingKey: "tick"
         label: "Final countdown ticks"
@@ -236,11 +241,8 @@ Column {
         defaultValue: false
     }
 
-    SwitchRow {
-        settingKey: "notify"
-        label: "Notification when done"
-        description: "With “Stop” and “+5 min” buttons: handy in fullscreen, when the bar is hidden"
-        defaultValue: true
+    GroupTitle {
+        text: "Special cases"
     }
 
     SwitchRow {
@@ -248,5 +250,18 @@ Column {
         label: "Respect Do Not Disturb"
         description: "In Do Not Disturb, no sound: the pill still pulses"
         defaultValue: true
+    }
+
+    // Choices 0 (never), 1, 5, 15, 60: a list of the exact choices, so what
+    // is shown is always what is used
+    ChoiceRow {
+        settingKey: "wakeRingMinutes"
+        label: "Ring after sleep"
+        description: "A timer that ended during sleep still rings if it ended less than this long ago"
+        defaultValue: "5"
+        options: Lifecycle.WAKE_CHOICES.map(m => ({
+                    label: m === 0 ? "Never" : m + " min",
+                    value: String(m)
+                }))
     }
 }
