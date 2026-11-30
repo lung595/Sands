@@ -30,7 +30,7 @@ Column {
         id: sectionSetting
         settingKey: "launcherSection"
         label: "Timers in the launcher"
-        description: "A row of your timers at the top of Super+Space. Only on a DMS with live launcher sections; elsewhere nothing changes."
+        description: "A row of your timers at the top of Super+Space. Needs a DMS with live launcher sections."
         defaultValue: true
     }
 
