@@ -25,10 +25,18 @@ eq(S.drawnOf("nope"), "grains", "a bad value draws the default");
 eq(S.STYLES.map(s => S.isDrawn(s.value)), [true, true, true], "the three styles have their scene");
 // The Island pour: the style it comes with, and the line the settings show for it
 eq([S.POURS, S.isDrawn(S.POURS)], ["grains", true], "Last grains is the style that pours");
-eq(S.STYLES.every(s => !/Island/.test(s.help)), true, "the cards stay one short line: the Island has its own line");
-eq([/Island/.test(S.pourNote(false)), /top edge/.test(S.pourNote(false)), /last 10 seconds/.test(S.pourNote(false))], [true, true, true], "the line says where and when the sand pours");
-eq([/Reduce motion is on/.test(S.pourNote(true)), /plain dune/.test(S.pourNote(true)), S.pourNote(undefined)], [true, true, S.pourNote(false)], "under Reduce motion it says why the plain dune is drawn");
-eq([S.pourNote(false), S.pourNote(true)].some(t => /[—–]/.test(t)), false, "no em dash");
+eq(S.STYLES.every(s => !/Island/.test(s.help)), true, "the cards stay one short line: the Island has its own row");
+// pours(style, allowed, reduceMotion): on unless the switch was saved off
+eq([S.pours("grains", true, false), S.pours("grains", undefined, false), S.pours("grains", null, undefined)], [true, true, true], "Last grains pours, also with nothing saved");
+eq([S.pours("grains", false, false), S.pours("grains", true, true), S.pours("grains", false, true)], [false, false, false], "not when switched off, not under Reduce motion");
+eq([S.pours("wind", true, false), S.pours("wave", true, false), S.pours("nope", true, false)], [false, false, true], "only the style drawn as Last grains pours");
+const ring = imports.harness.read("components/alert/RingAlert.qml");
+eq(/readonly property bool pours: Policy\.kindOf\(kind\) === "dune" && Styles\.pours\(style, _read\("pourFromIsland", true\), SettingsData\.reduceMotion\)/.test(ring), true, "RingAlert.pours follows the saved switch");
+eq((ring.match(/if \(!pours /g) || []).length, 2, "the Island is not read and does not open early when the sand does not pour");
+eq([/Island/.test(S.pourNote(false, true)), /top edge/.test(S.pourNote(false, true)), /last 10 seconds/.test(S.pourNote(false, true))], [true, true, true], "the line says where and when the sand pours");
+eq([/^Off: the plain dune/.test(S.pourNote(false, false)), /does not open/.test(S.pourNote(false, false))], [true, true], "switched off, it says what happens instead");
+eq([/Reduce motion is on/.test(S.pourNote(true, true)), S.pourNote(true, false), S.pourNote(undefined, undefined)], [true, S.pourNote(true, true), S.pourNote(false, true)], "under Reduce motion it says why the plain dune is drawn, whatever the switch");
+eq([S.pourNote(false, true), S.pourNote(false, false), S.pourNote(true, true)].some(t => /[—–]/.test(t)), false, "no em dash");
 const cards = S.choices();
 eq(cards.map(c => c.value), S.STYLES.map(s => s.value), "one card per style, same order");
 eq(cards.map(c => c.enabled), S.STYLES.map(s => S.isDrawn(s.value)), "only a style with a scene can be picked");

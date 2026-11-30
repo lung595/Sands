@@ -131,16 +131,15 @@ Column {
         options: DuneStyles.choices()
     }
 
-    // The Island pour has no switch: it comes with Last grains, and this line says when
-    StyledText {
-        objectName: "pourNote"
-        width: parent.width
-        // Not styleSetting.visible: that reads false while the section is hidden, and the line would only be placed after it opens
+    // The Island pour comes with Last grains. Its help line says where and when
+    // the sand pours, or why it does not now.
+    SwitchRow {
+        settingKey: "pourFromIsland"
+        // Not styleSetting.visible: that reads false while the section is hidden, and the row would only be placed after it opens
         visible: kindSetting.value === "dune" && styleSetting.shown === DuneStyles.POURS
-        text: DuneStyles.pourNote(SettingsData.reduceMotion)
-        font.pixelSize: Theme.fontSizeSmall
-        color: Theme.surfaceVariantText
-        wrapMode: Text.WordWrap
+        label: "Pour out of the Island"
+        description: DuneStyles.pourNote(SettingsData.reduceMotion, value)
+        defaultValue: true
     }
 
     // Every screen, the one in use when the timer ends, or one screen by name.

@@ -239,6 +239,7 @@ The last three show while *Timers in the launcher* is on.
 | | Test the alarm | Plays the sound and shows the chosen alert once | Button |
 | On screen | Visual alert | Rising dune, Edge halo or None: see [Visual alert](#visual-alert) | Rising dune |
 | | Rising dune style | Last grains, Wind dune or Flat wave. Shown with Rising dune | Last grains |
+| | Pour out of the Island | With a DMS Island on the top edge of the screen, the sand leaves from it. Shown with Rising dune and Last grains | On |
 | | Show on | All screens, the active screen or one screen by name. Hidden with None | All screens |
 | | Show the visual alert | Every time, or only when the alarm cannot be heard. Hidden with None | Every time |
 | | Show above full screen | The dune also rises over a full-screen window. Shown with Rising dune | Off |
@@ -290,7 +291,7 @@ Both rings start within 150 ms and begin and end on silence, so they work with *
 
 The choices apply to the next ring, without restarting the shell.
 
-**The Island pour.** With an Island on the top edge of a screen, **Last grains** pours out of it instead: for the last 10 seconds the Island opens halfway, counts down and lets grains fall; at the ring it opens, its sand runs down the screen and heaps into the dune, and its buttons are **+1 min**, **+5 min** and **Stop** (the sand goes back up). It has no setting of its own: it comes with Last grains, a line under the style cards says when it applies, and *Test the alarm* shows it (without the 10 seconds before). A screen without an Island, an Island that is already open, an Island on another edge and Reduce motion all keep the plain dune.
+**The Island pour.** With an Island on the top edge of a screen, **Last grains** pours out of it instead: for the last 10 seconds the Island opens halfway, counts down and lets grains fall; at the ring it opens, its sand runs down the screen and heaps into the dune, and its buttons are **+1 min**, **+5 min** and **Stop** (the sand goes back up). *Test the alarm* shows it (without the 10 seconds before). **Pour out of the Island**, under the style cards, is on by default; switch it off to keep the plain dune and leave the Island closed until the ring. A screen without an Island, an Island that is already open, an Island on another edge and Reduce motion all keep the plain dune too.
 
 - **Edge halo is greyed**: it is drawn through the Wayland layer shell, which this session does not offer (for example X11). Pick Rising dune, or log in to a Wayland session.
 

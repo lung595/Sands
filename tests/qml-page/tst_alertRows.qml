@@ -110,6 +110,7 @@ Item {
             row("duneStyle").value = "grains";
             row("alertScreen").value = "all";
             row("sound").value = "default";
+            row("pourFromIsland").value = true;
             section.screens = root.twoScreens;
             fake.haloAvailable = true;
             fake.alertShowing = false;
@@ -215,7 +216,7 @@ Item {
             compare(row("duneOverFullscreen").defaultValue, false);
             verify(card("alertKind", "dune").selected);
             verify(card("duneStyle", "grains").selected);
-            for (const k of ["alertKind", "alertScreen", "duneStyle", "duneOverFullscreen", "alertWhen", "testAlarm"])
+            for (const k of ["alertKind", "alertScreen", "duneStyle", "pourFromIsland", "duneOverFullscreen", "alertWhen", "testAlarm"])
                 verify(row(k).visible && row(k).height > 0, k + " is shown");
         }
 
@@ -266,23 +267,34 @@ Item {
             }
         }
 
-        // The Island pour has no row: one line under Last grains says where and
-        // when, and why not under Reduce motion
-        function test_pourLineComesWithLastGrains() {
-            const note = find(section, c => c.objectName === "pourNote");
-            verify(note.visible && note.height > 0);
-            verify(note.text.indexOf("Island") >= 0 && note.text.indexOf("last 10 seconds") >= 0, note.text);
+        // "Pour out of the Island": on by default, shown with Rising dune and
+        // Last grains only; its help line says where and when, what Off does, and
+        // why not under Reduce motion
+        function test_pourSwitchComesWithLastGrains() {
+            const sw = row("pourFromIsland");
+            compare(sw.label, "Pour out of the Island");
+            compare(sw.defaultValue, true);
+            compare(sw.value, true);
+            verify(sw.visible && sw.height > 0);
+            verify(sw.description.indexOf("Island") >= 0 && sw.description.indexOf("last 10 seconds") >= 0, sw.description);
             wait(50);
-            verify(note.y > row("duneStyle").y && note.y < row("alertScreen").y, "right under the style cards");
+            verify(sw.y > row("duneStyle").y && sw.y < row("alertScreen").y, "right under the style cards");
+            sw.value = false;
+            compare(host.saved.pourFromIsland, false);
+            verify(sw.description.indexOf("Off: the plain dune") === 0, sw.description);
             SettingsData.reduceMotion = true;
-            verify(note.visible && note.text.indexOf("Reduce motion is on") === 0, note.text);
+            verify(sw.visible && sw.description.indexOf("Reduce motion is on") === 0, sw.description);
             SettingsData.reduceMotion = false;
+            sw.value = true;
+            compare(host.saved.pourFromIsland, true);
             click(card("duneStyle", "wind"));
-            verify(!note.visible, "another style does not pour");
+            verify(!sw.visible, "another style does not pour");
             click(card("duneStyle", "grains"));
-            verify(note.visible);
+            verify(sw.visible);
             click(card("alertKind", "halo"));
-            verify(!note.visible, "nor does the halo");
+            verify(!sw.visible, "nor does the halo");
+            click(card("alertKind", "dune"));
+            verify(sw.visible);
         }
 
         function test_savedStyleShowsItsOwnCard() {

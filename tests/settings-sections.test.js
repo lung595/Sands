@@ -10,7 +10,7 @@ const qml = ["Launcher", "Appearance", "Alerts"].map(sectionFile).join("\n");
 const keys = S.SETTINGS.map(s => s.key);
 
 // Every key of the settings page is in the table, once, with its default
-const existing = ["trigger", "noTrigger", "launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate", "hourglassStyle", "alertKind", "alertScreen", "duneStyle", "duneOverFullscreen", "alertWhen", "sound", "customSound", "volume", "rampUp", "ringDuration", "wakeRingMinutes", "tick", "notify", "respectDnd"];
+const existing = ["trigger", "noTrigger", "launcherSection", "launcherSectionDuringSearch", "launcherSectionFavourites", "launcherAnimate", "hourglassStyle", "alertKind", "alertScreen", "duneStyle", "pourFromIsland", "duneOverFullscreen", "alertWhen", "sound", "customSound", "volume", "rampUp", "ringDuration", "wakeRingMinutes", "tick", "notify", "respectDnd"];
 for (const k of existing)
     eq(keys.filter(x => x === k).length, 1, "key present once: " + k);
 eq(new Set(keys).size, keys.length, "no key is listed twice");
@@ -96,19 +96,19 @@ eq([Pl.inBar(undefined, "smartTimer"), Pl.inBar([], "smartTimer"), Pl.inBar("sma
 // the keys the daemon reads (RingAlert.qml) and the defaults of the pure rules
 const P = load("components/alert/AlertPolicy.js");
 const D = load("components/alert/DuneStyles.js");
-const alertKeys = ["testAlarm", "alertKind", "duneStyle", "alertScreen", "alertWhen", "duneOverFullscreen", "notify"];
-eq(S.settingsOf("alerts").map(s => s.key).slice(0, 7), alertKeys, "the test, then what shows on screen, in page order");
-eq(S.settingsOf("alerts").map(s => s.key).slice(7), ["sound", "customSound", "volume", "rampUp", "ringDuration", "tick", "respectDnd", "wakeRingMinutes"], "then the sound, then the special cases");
+const alertKeys = ["testAlarm", "alertKind", "duneStyle", "pourFromIsland", "alertScreen", "alertWhen", "duneOverFullscreen", "notify"];
+eq(S.settingsOf("alerts").map(s => s.key).slice(0, 8), alertKeys, "the test, then what shows on screen, in page order");
+eq(S.settingsOf("alerts").map(s => s.key).slice(8), ["sound", "customSound", "volume", "rampUp", "ringDuration", "tick", "respectDnd", "wakeRingMinutes"], "then the sound, then the special cases");
 // The three groups of the section, in order, with the test button above them
 const alertsQml = sectionFile("Alerts");
 const at = t => alertsQml.indexOf(t);
 eq(['TestAlarmRow {', 'text: "On screen"', 'settingKey: "alertKind"', 'settingKey: "notify"', 'text: "Sound"', 'settingKey: "sound"', 'settingKey: "tick"', 'text: "Special cases"', 'settingKey: "respectDnd"', 'settingKey: "wakeRingMinutes"'].map(at).every((p, i, all) => p >= 0 && (i === 0 || p > all[i - 1])), true, "test button, On screen, Sound, Special cases");
 const ring = file("components/alert/RingAlert.qml");
 const read = [...ring.matchAll(/_read\("(\w+)"/g)].map(m => m[1]);
-eq(["alertKind", "alertScreen", "duneStyle", "duneOverFullscreen", "alertWhen"].filter(k => !read.includes(k)), [], "every saved alert key is read by the daemon");
+eq(["alertKind", "alertScreen", "duneStyle", "pourFromIsland", "duneOverFullscreen", "alertWhen"].filter(k => !read.includes(k)), [], "every saved alert key is read by the daemon");
 eq(read.filter(k => !keys.includes(k)), [], "the daemon reads no alert key the page does not have");
 const def = k => S.SETTINGS.find(s => s.key === k).default;
-eq([def("alertKind"), def("alertWhen"), def("duneStyle"), def("duneOverFullscreen")], [P.DEFAULT_KIND, P.DEFAULT_WHEN, D.DEFAULT, false], "defaults are the ones of AlertPolicy and DuneStyles");
+eq([def("alertKind"), def("alertWhen"), def("duneStyle"), def("duneOverFullscreen"), def("pourFromIsland")], [P.DEFAULT_KIND, P.DEFAULT_WHEN, D.DEFAULT, false, true], "defaults are the ones of AlertPolicy and DuneStyles");
 eq(def("alertWhen"), "always", "the alert shows every time by default (owner's choice)");
 // The screen of the alert: all by default, the same word as the pure rule, and the
 // choice reaches the dune and the halo, for a ring and for a test

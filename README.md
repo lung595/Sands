@@ -145,7 +145,8 @@ The sections of the rail, each with its settings in page order:
 | Appearance | Hourglass: Classic or Glass of Time | Classic |
 | Alerts & sounds | Test the alarm: plays the sound and shows the chosen alert once | Button |
 | *On screen* | Visual alert: Rising dune, Edge halo or None | Rising dune |
-| | Rising dune style: Last grains, Wind dune or Flat wave. Last grains pours out of a DMS Island on the top edge of the screen | Last grains |
+| | Rising dune style: Last grains, Wind dune or Flat wave | Last grains |
+| | Pour out of the Island (Last grains only): the sand leaves from a DMS Island on the top edge of the screen | On |
 | | Show on: all screens, the active screen, or one screen by name | All screens |
 | | Show the visual alert: every time, or when sound is off | Every time |
 | | Show above full screen (Rising dune only) | Off |

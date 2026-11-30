@@ -19,14 +19,24 @@ var SCENES = {
     "wave": "WaveScene.qml"
 };
 
-// The style whose sand leaves from a DMS Island (RingAlert.pours), and the
-// line the settings show under its card: the pour has no setting of its own,
-// so this line is how a user learns it exists and when it applies.
+// The style whose sand leaves from a DMS Island
 var POURS = "grains";
 
-function pourNote(reduceMotion) {
-    return reduceMotion === true
-        ? "Reduce motion is on, so the sand does not pour out of a DMS Island: the plain dune is drawn."
+// Whether the sand of a saved style may leave from an Island (RingAlert.pours,
+// which also rules the early opening): Last grains only, unless the user
+// switched "Pour out of the Island" off (`allowed`, on unless saved false) or
+// DMS reduces motion.
+function pours(style, allowed, reduceMotion) {
+    return drawnOf(style) === POURS && allowed !== false && reduceMotion !== true;
+}
+
+// The help line of the "Pour out of the Island" switch: where and when the
+// sand pours, or why it does not now
+function pourNote(reduceMotion, allowed) {
+    if (reduceMotion === true)
+        return "Reduce motion is on, so the sand does not pour out of a DMS Island: the plain dune is drawn.";
+    return allowed === false
+        ? "Off: the plain dune rises, and the Island does not open for the last 10 seconds."
         : "On a screen with a DMS Island on its top edge, the sand pours out of the Island, which opens halfway for the last 10 seconds.";
 }
 

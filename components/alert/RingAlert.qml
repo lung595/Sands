@@ -31,8 +31,8 @@ Item {
     property int _seed: 1
 
     // The Island pour: Last grains leaves from the Island of a screen that has
-    // one on its top edge. Under Reduce motion the plain dune stays.
-    readonly property bool pours: Policy.kindOf(kind) === "dune" && Styles.drawnOf(style) === Styles.POURS && !SettingsData.reduceMotion
+    // one on its top edge. Switched off, or under Reduce motion, the plain dune stays.
+    readonly property bool pours: Policy.kindOf(kind) === "dune" && Styles.pours(style, _read("pourFromIsland", true), SettingsData.reduceMotion)
     // The running timer in its last seconds, which the pour opens for
     readonly property var closing: Lifecycle.closing(engine.timers, engine.now)
     readonly property int _closingId: closing ? closing.id : -1

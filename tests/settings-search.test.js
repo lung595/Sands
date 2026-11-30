@@ -8,9 +8,9 @@ const keys = q => Se.find(q).map(r => r.key);
 const first = q => keys(q)[0];
 
 // Every visible setting is found by its English name, a French synonym and one typo
-const french = { wakeRingMinutes: "veille", launcherSection: "lanceur", launcherSectionDuringSearch: "pendant", launcherSectionFavourites: "favoris", launcherAnimate: "animer", noTrigger: "détection", trigger: "déclencheur", hourglassStyle: "sablier", sound: "sonnerie", customSound: "fichier", volume: "niveau", rampUp: "progressif", ringDuration: "durée", tick: "compte à rebours", notify: "notifier", respectDnd: "silence", examples: "exemple", eraseHistory: "effacer", alertKind: "alerte", duneStyle: "vague", duneOverFullscreen: "plein écran", alertWhen: "toujours", testAlarm: "tester", alertScreen: "écran", report: "rapport", gettingStarted: "tutoriel" };
+const french = { wakeRingMinutes: "veille", launcherSection: "lanceur", launcherSectionDuringSearch: "pendant", launcherSectionFavourites: "favoris", launcherAnimate: "animer", noTrigger: "détection", trigger: "déclencheur", hourglassStyle: "sablier", sound: "sonnerie", customSound: "fichier", volume: "niveau", rampUp: "progressif", ringDuration: "durée", tick: "compte à rebours", notify: "notifier", respectDnd: "silence", examples: "exemple", eraseHistory: "effacer", alertKind: "alerte", duneStyle: "vague", pourFromIsland: "verser", duneOverFullscreen: "plein écran", alertWhen: "toujours", testAlarm: "tester", alertScreen: "écran", report: "rapport", gettingStarted: "tutoriel" };
 // One typo each (a letter swapped, dropped or added) in a word of the label or a synonym
-const typo = { wakeRingMinutes: "suspnd", launcherSection: "launchr", launcherSectionDuringSearch: "serching", launcherSectionFavourites: "favourits", launcherAnimate: "animte", noTrigger: "detectoin", trigger: "triger", hourglassStyle: "hourglas", sound: "sonud", customSound: "custm", volume: "volmue", rampUp: "progresif", ringDuration: "duraton", tick: "countdwn", notify: "notificaton", respectDnd: "respct", examples: "exampls", eraseHistory: "histry", alertKind: "visaul", duneStyle: "grians", duneOverFullscreen: "fulscreen", alertWhen: "alwayz", testAlarm: "alamr", alertScreen: "monitr", report: "diagnostc", gettingStarted: "tutorail" };
+const typo = { wakeRingMinutes: "suspnd", launcherSection: "launchr", launcherSectionDuringSearch: "serching", launcherSectionFavourites: "favourits", launcherAnimate: "animte", noTrigger: "detectoin", trigger: "triger", hourglassStyle: "hourglas", sound: "sonud", customSound: "custm", volume: "volmue", rampUp: "progresif", ringDuration: "duraton", tick: "countdwn", notify: "notificaton", respectDnd: "respct", examples: "exampls", eraseHistory: "histry", alertKind: "visaul", duneStyle: "grians", pourFromIsland: "islnad", duneOverFullscreen: "fulscreen", alertWhen: "alwayz", testAlarm: "alamr", alertScreen: "monitr", report: "diagnostc", gettingStarted: "tutorail" };
 for (const s of Sec.visibleSettings()) {
     eq(keys(s.label).includes(s.key), true, "English name finds " + s.key);
     eq(keys(french[s.key]).includes(s.key), true, "French synonym finds " + s.key);
@@ -46,7 +46,7 @@ eq(first("visual alert"), "alertKind", "the kind row by its name");
 eq(keys("halo").includes("alertKind"), true, "the kind row by one of its cards");
 eq(first("test the alarm"), "testAlarm", "the test button by its name");
 for (const q of ["island", "pour", "île", "ile"])
-    eq(first(q), "duneStyle", "the Island pour is found under the dune style by \"" + q + "\"");
+    eq(first(q), "pourFromIsland", "the Island pour switch is found by \"" + q + "\"");
 eq(keys("full screen").includes("duneOverFullscreen"), true, "the full-screen switch in two words");
 eq(keys("chaque fois").includes("alertWhen"), true, "the moment row in French");
 // The screen row is found in both languages
