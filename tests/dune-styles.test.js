@@ -23,6 +23,12 @@ for (const s of S.STYLES)
     eq(S.drawnOf(s.value), S.isDrawn(s.value) ? s.value : S.DEFAULT, "what is drawn for " + s.value);
 eq(S.drawnOf("nope"), "grains", "a bad value draws the default");
 eq(S.STYLES.map(s => S.isDrawn(s.value)), [true, true, true], "the three styles have their scene");
+// The Island pour: the style it comes with, and the line the settings show for it
+eq([S.POURS, S.isDrawn(S.POURS)], ["grains", true], "Last grains is the style that pours");
+eq(S.STYLES.every(s => !/Island/.test(s.help)), true, "the cards stay one short line: the Island has its own line");
+eq([/Island/.test(S.pourNote(false)), /top edge/.test(S.pourNote(false)), /last 10 seconds/.test(S.pourNote(false))], [true, true, true], "the line says where and when the sand pours");
+eq([/Reduce motion is on/.test(S.pourNote(true)), /plain dune/.test(S.pourNote(true)), S.pourNote(undefined)], [true, true, S.pourNote(false)], "under Reduce motion it says why the plain dune is drawn");
+eq([S.pourNote(false), S.pourNote(true)].some(t => /[—–]/.test(t)), false, "no em dash");
 const cards = S.choices();
 eq(cards.map(c => c.value), S.STYLES.map(s => s.value), "one card per style, same order");
 eq(cards.map(c => c.enabled), S.STYLES.map(s => S.isDrawn(s.value)), "only a style with a scene can be picked");

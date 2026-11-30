@@ -5,7 +5,7 @@
 var DEFAULT = "grains";
 
 var STYLES = [
-    { value: "grains", label: "Last grains", help: "A thread of sand falls and the dune heaps up from the centre. With an Island on the top edge, the sand pours out of it." },
+    { value: "grains", label: "Last grains", help: "A thread of sand falls and the dune heaps up from the centre." },
     { value: "wind", label: "Wind dune", help: "The sand front crosses the screen with a crest and flying grains." },
     { value: "wave", label: "Flat wave", help: "A smooth wave of sand that springs up and bounces." }
 ];
@@ -18,6 +18,17 @@ var SCENES = {
     "wind": "WindScene.qml",
     "wave": "WaveScene.qml"
 };
+
+// The style whose sand leaves from a DMS Island (RingAlert.pours), and the
+// line the settings show under its card: the pour has no setting of its own,
+// so this line is how a user learns it exists and when it applies.
+var POURS = "grains";
+
+function pourNote(reduceMotion) {
+    return reduceMotion === true
+        ? "Reduce motion is on, so the sand does not pour out of a DMS Island: the plain dune is drawn."
+        : "On a screen with a DMS Island on its top edge, the sand pours out of the Island, which opens halfway for the last 10 seconds.";
+}
 
 function isDrawn(value) {
     return Object.prototype.hasOwnProperty.call(SCENES, value);

@@ -121,6 +121,7 @@ Column {
     // Three styles, one card each. A style whose scene is not written yet is
     // greyed and cannot be picked; a saved one is shown as what is really drawn.
     CardChoice {
+        id: styleSetting
         settingKey: "duneStyle"
         visible: kindSetting.value === "dune"
         label: "Rising dune style"
@@ -128,6 +129,18 @@ Column {
         defaultValue: "grains"
         shown: DuneStyles.drawnOf(value)
         options: DuneStyles.choices()
+    }
+
+    // The Island pour has no switch: it comes with Last grains, and this line says when
+    StyledText {
+        objectName: "pourNote"
+        width: parent.width
+        // Not styleSetting.visible: that reads false while the section is hidden, and the line would only be placed after it opens
+        visible: kindSetting.value === "dune" && styleSetting.shown === DuneStyles.POURS
+        text: DuneStyles.pourNote(SettingsData.reduceMotion)
+        font.pixelSize: Theme.fontSizeSmall
+        color: Theme.surfaceVariantText
+        wrapMode: Text.WordWrap
     }
 
     // Every screen, the one in use when the timer ends, or one screen by name.

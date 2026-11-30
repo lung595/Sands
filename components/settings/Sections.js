@@ -80,7 +80,7 @@ var SETTINGS = [
       "words": ["flash", "alerte", "visuelle", "fin", "dune", "halo", "edge", "bord", "none", "aucune"] },
     { "key": "duneStyle", "section": "alerts", "label": "Rising dune style", "default": "grains", "anchor": "alertKind",
       "help": "How the sand comes up: Last grains, Wind dune or Flat wave",
-      "words": ["grains", "wind", "wave", "vent", "vague", "sable", "sand"] },
+      "words": ["grains", "wind", "wave", "island", "pour", "vent", "vague", "sable", "sand", "île", "verser"] },
     { "key": "alertScreen", "section": "alerts", "label": "Show on", "default": "all", "anchor": "alertKind",
       "help": "All screens, the active screen or one screen by name",
       "words": ["screen", "screens", "monitor", "display", "output", "active", "focused", "all screens", "écran", "écrans", "moniteur", "affichage", "sortie", "actif", "tous les écrans"] },

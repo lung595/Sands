@@ -45,6 +45,8 @@ eq(Se.find("a".repeat(500)), [], "very long query is cut, no crash");
 eq(first("visual alert"), "alertKind", "the kind row by its name");
 eq(keys("halo").includes("alertKind"), true, "the kind row by one of its cards");
 eq(first("test the alarm"), "testAlarm", "the test button by its name");
+for (const q of ["island", "pour", "île", "ile"])
+    eq(first(q), "duneStyle", "the Island pour is found under the dune style by \"" + q + "\"");
 eq(keys("full screen").includes("duneOverFullscreen"), true, "the full-screen switch in two words");
 eq(keys("chaque fois").includes("alertWhen"), true, "the moment row in French");
 // The screen row is found in both languages

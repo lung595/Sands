@@ -3,6 +3,7 @@ import QtTest
 import "../../scripts/preview/mock"
 import "../../components/settings"
 import "../../components/settings/Sections.js" as Sections
+import qs.Common
 
 // The visual alert rows of "Alerts & sounds" with real clicks: the three kind
 // cards, the screen list ("Show on"), the dune style cards (each of the three styles can be picked), the
@@ -263,6 +264,25 @@ Item {
                 compare(host.saved.duneStyle, v);
                 verify(c.selected);
             }
+        }
+
+        // The Island pour has no row: one line under Last grains says where and
+        // when, and why not under Reduce motion
+        function test_pourLineComesWithLastGrains() {
+            const note = find(section, c => c.objectName === "pourNote");
+            verify(note.visible && note.height > 0);
+            verify(note.text.indexOf("Island") >= 0 && note.text.indexOf("last 10 seconds") >= 0, note.text);
+            wait(50);
+            verify(note.y > row("duneStyle").y && note.y < row("alertScreen").y, "right under the style cards");
+            SettingsData.reduceMotion = true;
+            verify(note.visible && note.text.indexOf("Reduce motion is on") === 0, note.text);
+            SettingsData.reduceMotion = false;
+            click(card("duneStyle", "wind"));
+            verify(!note.visible, "another style does not pour");
+            click(card("duneStyle", "grains"));
+            verify(note.visible);
+            click(card("alertKind", "halo"));
+            verify(!note.visible, "nor does the halo");
         }
 
         function test_savedStyleShowsItsOwnCard() {
