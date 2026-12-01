@@ -5,9 +5,10 @@ import qs.Common
 import "../../components/alert"
 
 // Offscreen render of the Island pour from a made-up timer and a stand-in Island.
-// Usage: QT_QPA_PLATFORM=offscreen qml-qt6 -I imports pour.qml -- [light] [square] [backdrop] [width=N] [name=...] <out.png> <grab s> [stop s]
+// Usage: QT_QPA_PLATFORM=offscreen qml-qt6 -I imports pour.qml -- [light] [square] [backdrop] [wall=FILE] [palette=FILE] [width=N] [name=...] <out.png> <grab s> [stop s]
 // `square` gives the Island square corners, `width=N` the width of the screen, `name=` the timer's name.
 // `backdrop` puts a colourful wallpaper behind, blurred under the Island as the compositor does, to judge the see-through.
+// `wall=` puts that picture there instead; `palette=` takes the colours of a DMS dms-colors.json (needs QML_XHR_ALLOW_FILE_READ=1).
 // The sand blurred behind the glass needs a GPU scene graph: QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl.
 // Prints the frames drawn in the second before the picture: 0 once the sand has settled.
 // Times are seconds after the ring: the moment of the picture and the optional stop.
@@ -24,7 +25,26 @@ Window {
         return found ? found.slice(key.length + 1) : fallback;
     }
 
-    readonly property bool backdrop: args.indexOf("backdrop") >= 0
+    readonly property string wallFile: arg("wall", "")
+    readonly property bool backdrop: args.indexOf("backdrop") >= 0 || wallFile !== ""
+    // The colours DMS made from a wallpaper, in place of the stand-in theme's
+    Component.onCompleted: {
+        const file = arg("palette", "");
+        if (!file)
+            return;
+        const x = new XMLHttpRequest();
+        x.open("GET", "file://" + file, false);
+        x.send();
+        const c = JSON.parse(x.responseText).colors[Theme.light ? "light" : "dark"];
+        Theme.primary = c.primary;
+        Theme.primaryContainer = c.primary_container;
+        Theme.onPrimary = c.on_primary;
+        Theme.surface = c.surface;
+        Theme.surfaceContainerHigh = c.surface_container_high;
+        Theme.surfaceContainerHighest = c.surface_container_highest;
+        Theme.surfaceText = c.on_surface;
+        Theme.surfaceVariantText = c.on_surface_variant;
+    }
     // The ring: the scene's clock starts over and the Island opens
     property bool rung: false
     Timer {
@@ -56,7 +76,7 @@ Window {
             GradientStop { position: 1; color: "#7b2d8e" }
         }
         Repeater {
-            model: win.backdrop ? 90 : 0
+            model: win.backdrop && !win.wallFile ? 90 : 0
             Rectangle {
                 required property int index
                 readonly property real seed: Math.abs(Math.sin(index * 12.9898) * 43758.5453) % 1
@@ -68,6 +88,12 @@ Window {
                 rotation: 360 * seed
                 color: ["#e63946", "#f1faee", "#2a9d8f", "#ffd166", "#264653", "#ef476f", "#06d6a0", "#118ab2"][index % 8]
             }
+        }
+        Image {
+            anchors.fill: parent
+            visible: win.wallFile !== ""
+            source: win.wallFile ? "file://" + win.wallFile : ""
+            fillMode: Image.PreserveAspectCrop
         }
     }
     Item {
