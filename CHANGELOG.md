@@ -3,6 +3,12 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## 3.0.2 - 2026-12-01
+
+### Fixed
+
+- **The widget loads again on every Qt version** (#43). The `+1` / `+5` chips had a property named `short`, a word some Qt versions reserve: the file failed to parse and the whole bar widget with it. It is now `compact`. `tests/reserved-words.test.js` keeps reserved words out of every QML property, signal and function name.
+
 ## 3.0.1 - 2026-12-01
 
 ### Changed
