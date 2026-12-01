@@ -100,7 +100,7 @@ var SETTINGS = [
       "help": "The dune also rises over a full-screen window",
       "words": ["fullscreen", "video", "game", "overlay", "plein écran", "par-dessus", "vidéo", "jeu"] },
     { "key": "notify", "section": "alerts", "label": "Notification when done", "default": true,
-      "help": "With “Stop” and “+5 min” buttons: handy in fullscreen, when the bar is hidden",
+      "help": "With “Stop” and “+5 min” buttons: handy in fullscreen, when the bar is hidden. Not sent when the sand pours from the Island, which has the same buttons",
       "words": ["notification", "popup", "alert", "notifier", "plein écran", "fullscreen"] },
     { "key": "sound", "section": "alerts", "label": "Sound", "default": "default",
       "help": "Loops when a timer reaches zero; Play sound lets you hear it",

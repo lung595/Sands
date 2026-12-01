@@ -441,8 +441,8 @@ Item {
 
     // What follows a ring: only the timers in `fired` (just ended) and `again`
     // (ids still ringing from before a restart), never the ones already
-    // handled. A fresh one sounds (unless muted), is notified and raises the
-    // dune; a stale one gets a quiet note. Each one in `fired` gets its
+    // handled. A fresh one sounds (unless muted), raises the dune and is
+    // notified, unless the dune pours from the Island; a stale one gets a quiet note. Each one in `fired` gets its
     // journal line, once.
     function _announce(fired, again) {
         const fresh = fired.filter(f => !f.stale).map(f => f.id).concat(again);
@@ -450,7 +450,6 @@ Item {
         // A muted timer rings without sound
         if (Lifecycle.audible(rung))
             alarm.startRinging();
-        rung.forEach(t => _notify(t));
         fired.forEach(f => _keep(f.timer));
         fired.filter(f => f.stale).forEach(f => {
             if (setting("notify", true))
@@ -458,6 +457,10 @@ Item {
         });
         if (rung.length > 0)
             rang(Lifecycle.sortTimers(rung).map(t => t.id));
+        // After `rang`, so the alert has opened: the sand's sheet in the Island has
+        // the same buttons, and a notification would take the Island from it
+        if (!ringAlert.inIsland)
+            rung.forEach(t => _notify(t));
     }
 
     // A timer that rings is kept in the private history; stopping or removing

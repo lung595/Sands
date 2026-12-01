@@ -10,7 +10,8 @@ import "../daemon/Sound.js" as Sound
 
 // Wires the visual alert to the timer engine: feeds the host with the saved
 // choices and the state of the sound, and rings it when the engine rings.
-// The sound, the DMS notification and the IPC are not touched here.
+// The sound, the DMS notification and the IPC are not touched here; the
+// daemon reads `inIsland` to leave the notification out.
 Item {
     id: root
 
@@ -89,6 +90,9 @@ Item {
     // Read by the settings page: greys the Edge halo card, holds the test button
     readonly property bool haloAvailable: alert.haloAvailable
     readonly property bool showing: alert.showing
+    // The alert on screen is the sand's sheet in the Island: the daemon then
+    // sends no notification, which would take the Island from it
+    readonly property bool inIsland: alert.showing && _aimedAtIsland
 
     // Bumped when a setting of this plugin is saved, so the choices above are
     // read again without a restart. No timer, no polling.
