@@ -202,6 +202,7 @@ scripts/preview/cmp.sh /tmp/sands-shots                # compare with scripts/pr
 TZ=UTC QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen qml-qt6 -I scripts/preview/imports scripts/preview/launcher.qml   # launcher: prints each query's lines as text
 TZ=UTC QT_QPA_PLATFORM=offscreen qml-qt6 -I scripts/preview/imports scripts/preview/launcher-shot.qml -- out.png   # docs/images/launcher.png: the launcher row from made-up input, fixed clock
 TZ=UTC QT_QPA_PLATFORM=offscreen qml-qt6 -I scripts/preview/imports scripts/preview/launcher-section.qml -- out.png [variant] [light] [reduce]   # the Timers row of Spotlight; variants: one, four, ringing, favourites, stopped, expanded, narrow, ringing-open, all (default)
+scripts/preview/pour-gif.sh docs/images/pour.gif   # the Island pour, frame by frame through pour.qml (about a minute, needs ffmpeg)
 ```
 
 Scenes (`shot.qml -- <scene> <out.png>`): `pill-idle`, `pill-running`, `pill-label` (right after a start), `pill-done`, `pill-4`, `panel`, `panel-paused`, `panel-ringing`, `panel-4` (four 1 h timers), `hourglass-running`, `hourglass-frozen`, `hourglass-ringing`. Bench-only scenes (not in the reference set): `pill-beat`, `pill-bell`, `pill-short`. The suffix `-reduce` turns Reduce motion on.

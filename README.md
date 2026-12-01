@@ -69,6 +69,11 @@ The pill only shows while you have a timer (running, paused or ringing), so an e
 | --- | --- |
 | ![freeze](docs/images/freeze.gif) | ![flip](docs/images/flip.gif) |
 
+| Ring → the sand pours out of the Island |
+| --- |
+| ![The Island opens on the Pasta timer with +1 min, +5 min and Stop over frosted glass, the sand runs down the screen into a dune, then Stop sends it back up](docs/images/pour.gif) |
+
+- **Rings from your Island**: with a DMS Island on top, the sand pours out of it into a dune, behind frosted glass, with *Stop*, *+1 min* and *+5 min* on the sheet.
 - **Zero forms**: one line in the launcher starts a timer, in English or French.
 - **Zero clutter**: the bar pill only exists while you have a timer.
 - **Sand synced by volume** to the real remaining time.
@@ -153,7 +158,7 @@ The sections of the rail, each with its settings in page order:
 | | Show on: all screens, the active screen, or one screen by name | All screens |
 | | Show the visual alert: every time, or when sound is off | Every time |
 | | Show above full screen (Rising dune only) | Off |
-| | Notification when done (*Stop*, *+5 min*) | On |
+| | Notification when done (*Stop*, *+5 min*); not sent while the sand pours from the Island, which has the same buttons | On |
 | *Sound* | Sound: Hourglass, Silt Chime, a system sound or your own file | Hourglass |
 | | Volume | 80 % |
 | | Gentle alarm (rises from 30 %) | On |

@@ -35,7 +35,7 @@ Everything Sands can do, in detail. To install it and add the widget, see the [R
 | --- | --- |
 | ![running](images/pill.png) | **Running**: a ring drains, digits never jitter (tabular figures, fixed width). `+1` means another timer is running. |
 | ![label](images/pill-label.png) | **Name on demand**: shown for two seconds when a timer starts, and whenever you hover. Hovering never opens anything. |
-| ![done](images/pill-done.png) | **Done**: the pill grows red and breathes, the alarm loops, a notification offers *Stop* and *+5 min*. |
+| ![done](images/pill-done.png) | **Done**: the pill grows red and breathes, the alarm loops, a notification offers *Stop* and *+5 min*. When the sand pours from the Island, its sheet offers them instead and no notification is sent. |
 
 The ring turns amber during the last minute and beats during the last ten seconds.
 
@@ -248,7 +248,7 @@ A look you pick shows the next time the panel draws, without restarting the shel
 | | Show on | All screens, the active screen or one screen by name. Hidden with None | All screens |
 | | Show the visual alert | Every time, or only when the alarm cannot be heard. Hidden with None | Every time |
 | | Show above full screen | The dune also rises over a full-screen window. Shown with Rising dune | Off |
-| | Notification when done | With *Stop* and *+5 min* | On |
+| | Notification when done | With *Stop* and *+5 min*. Not sent while the sand pours from the Island, which has the same buttons | On |
 | Sound | Sound | One of the two rings that come with Sands, any installed sound theme file, or your own file: see [Sound](#sound) | Hourglass |
 | | Sound file | The path of your own file. Shown with *Custom file…* | Empty |
 | | Play sound | Plays the chosen sound, without the visual alert | Button |
@@ -296,7 +296,9 @@ Both rings start within 150 ms and begin and end on silence, so they work with *
 
 The choices apply to the next ring, without restarting the shell.
 
-**The Island pour.** With an Island on the top edge of a screen, **Last grains** pours out of it instead: at the ring the Island opens on the timer's name and three buttons, **+1 min**, **+5 min** and **Stop**, over a glass of sand; the sand runs down the screen and heaps into the dune, and the emptied sheet folds to a slimmer one. Stopping, or adding time, sends the sand back up and closes the Island. The Island stays closed until the ring. *Test the alarm* shows it. **Pour out of the Island**, under the style cards, is on by default; switch it off to keep the plain dune and leave the Island closed. The sheet is your DMS Island itself, opened the way DMS opens it, so its colour, blur, shadow, corners and notch are your own. Its top keeps the Island's look, then it turns solid above the sand: **Sheet opacity** sets how solid (95 % by default). It stays open until you press **Stop** or **+1 min** / **+5 min**: a click elsewhere does not close it, and if something else takes the Island (a critical notification, your launcher), the sheet comes back once the Island is free. A screen without an Island, an Island that is already open, an Island on another edge and Reduce motion all keep the plain dune too.
+![The Island pour: the Island opens on the Pasta timer, the sand runs down the screen into a dune, then Stop sends it back up](images/pour.gif)
+
+**The Island pour.** With an Island on the top edge of a screen, **Last grains** pours out of it instead: at the ring the Island opens on the timer's name and three buttons, **+1 min**, **+5 min** and **Stop**, over the sand, behind frosted glass with a fine line in your accent colour; the sand runs down the screen and heaps into the dune, and the emptied sheet folds to a slimmer one. Stopping, or adding time, sends the sand back up and closes the Island. The Island stays closed until the ring. No notification is sent while the sand pours: the sheet has the same buttons. *Test the alarm* shows it. **Pour out of the Island**, under the style cards, is on by default; switch it off to keep the plain dune and leave the Island closed. The sheet is your DMS Island itself, opened the way DMS opens it, so its colour, blur, shadow, corners and notch are your own. Its top keeps the Island's look, then it turns solid above the sand: **Sheet opacity** sets how solid (95 % by default). It stays open until you press **Stop** or **+1 min** / **+5 min**: a click elsewhere does not close it, and if something else takes the Island (a critical notification, your launcher), the sheet comes back once the Island is free. A screen without an Island, an Island that is already open, an Island on another edge and Reduce motion all keep the plain dune too.
 
 - **Edge halo is greyed**: it is drawn through the Wayland layer shell, which this session does not offer (for example X11). Pick Rising dune, or log in to a Wayland session.
 
