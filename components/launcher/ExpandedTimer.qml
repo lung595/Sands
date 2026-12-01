@@ -371,7 +371,7 @@ Item {
                 timer: root.timer
                 timerState: root.tstate
                 remaining: root.remaining
-                short: true
+                compact: true
                 // Under 1:01, −1 would only hit the 0:10 floor
                 minusFrom: 61000
                 spacing: Theme.spacingXS
