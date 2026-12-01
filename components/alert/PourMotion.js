@@ -85,6 +85,14 @@ function stateAt(t, stopAt, fall) {
     };
 }
 
+// How far the Island has folded, 0 open to 1 slim, read from its live width.
+// The Island moves its width and its height on one spring, so the height is
+// as far along. An Island that does not narrow (as wide at rest as the open
+// sheet; the Island ignores a change under 2 px) says nothing: one step.
+function folded(live, open, slim) {
+    return open - slim < 2 ? 1 : clamp((open - live) / (open - slim));
+}
+
 // Height of the dune at x (px) for a heap share u, centred on cx; three
 // overlapping ridges, layer 0 at the back
 function duneH(x, u, layer, cx) {

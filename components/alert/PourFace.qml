@@ -61,13 +61,17 @@ Item {
     }
     Component.onDestruction: controller?.setVisualsReady("powermenu", false)
 
-    // The part of the sheet the Island shows: the face is laid out at the
-    // settled size, the Island grows to it
+    // The part of the sheet the Island shows. The Island gives the face its
+    // settled size at once and grows or folds to it: the glass follows the
+    // Island, not the face, or it would jump to the folded size in one frame.
+    // Centred by hand: a centre anchor moves in whole pixels and would shake.
+    // shortcut: takes the Island to fold about its own middle; one a screen edge pushes off its pill moves sideways as it narrows, and the glass lags it. Follow the Island's live place if someone has that setup
     Item {
         id: view
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.max(0, Math.min(face.width, face.liveWidth))
-        height: Math.max(0, Math.min(face.height, face.liveHeight))
+        readonly property real fold: face.scene.folded ? M.folded(face.liveWidth, face.scene.openSize.width, face.scene.slimSize.width) : 0
+        x: (parent.width - width) / 2
+        width: Math.max(0, Math.min(face.scene.openSize.width, face.liveWidth))
+        height: Math.max(0, Math.min(face.scene.sheet.open + (face.scene.sheet.slim - face.scene.sheet.open) * fold, face.liveHeight))
     }
 
     // The sand on a layer of its own, blurred and cut to the glass, under the
@@ -188,7 +192,10 @@ Item {
         Item {
             id: head
             readonly property real pad: 18
-            width: parent.width
+            // As wide as the folded sheet from the start, and centred: the
+            // name and the buttons hold still while the Island moves round them
+            x: (parent.width - width) / 2
+            width: face.scene.slimSize.width
             height: face.scene.sheet.head
             opacity: M.clamp((face.scene.st.open - 0.35) * 2.5) * (1 - M.clamp((face.scene.st.s - M.CLOSE_S + 0.2) / 0.15))
 

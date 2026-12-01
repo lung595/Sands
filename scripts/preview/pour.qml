@@ -3,6 +3,7 @@ import QtQuick.Window
 import QtQuick.Effects
 import qs.Common
 import "../../components/alert"
+import "../../components/alert/PourMotion.js" as M
 
 // Offscreen render of the Island pour from a made-up timer and a stand-in Island.
 // Usage: QT_QPA_PLATFORM=offscreen qml-qt6 -I imports pour.qml -- [light] [square] [backdrop] [wall=FILE] [palette=FILE] [width=N] [name=...] <out.png> <grab s> [stop s]
@@ -128,24 +129,50 @@ Window {
         y: 8
         z: 1
         // At rest until the ring, then it opens as the real one does
-        width: !win.rung || scene.closing ? 208 : scene.faceSize.width
-        height: !win.rung || scene.closing ? 40 : scene.faceSize.height
+        width: 208
+        height: 40
         radius: win.args.indexOf("square") >= 0 ? 0 : Math.min(Theme.cornerRadius * 2, height / 2)
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, win.backdrop ? 0.7 : 0.75)
-        Behavior on width {
-            NumberAnimation {
-                duration: 300
-                easing.type: Easing.OutCubic
+        // The real Island's motion (DMS VectorSpringMotion at its defaults:
+        // stiffness 560, damping 37, 240 steps a second): width and height on
+        // the same spring, so they leave and arrive together. Stepped in
+        // seconds after the ring and never past the moment of the picture,
+        // the size the scene asks for worked out at each step (its own clock
+        // ticks too coarsely to say when): every run draws the same Island at
+        // the same moment however late its timers fire, so the pictures of a
+        // film are evenly spaced. A plain Timer, as in the scene: a frame
+        // animation draws without pause here, and the timers then run fast.
+        property real vw: 0
+        property real vh: 0
+        property int steps: 0
+        function advance(to) {
+            let w = width, h = height, want = Qt.size(w, h);
+            // To the nearest step: the moment of the picture is given with a few decimals only
+            for (; (steps + 1) / 240 <= Math.min(to, win.grabS) + 1 / 480; steps++) {
+                const st = M.stateAt((steps + 1) / 240, scene._stopAt, scene.fall);
+                want = st.s >= M.CLOSE_S ? Qt.size(208, 40) : st.slim >= 0.5 ? scene.slimSize : scene.openSize;
+                vw += (560 * (want.width - w) - 37 * vw) / 240;
+                vh += (560 * (want.height - h) - 37 * vh) / 240;
+                w += vw / 240;
+                h += vh / 240;
             }
+            if (Math.abs(want.width - w) + Math.abs(want.height - h) + Math.abs(vw) + Math.abs(vh) < 0.07) {
+                w = want.width;
+                h = want.height;
+                vw = vh = 0;
+            }
+            width = w;
+            height = h;
         }
-        Behavior on height {
-            NumberAnimation {
-                duration: 300
-                easing.type: Easing.OutCubic
-            }
+        Timer {
+            interval: 16
+            repeat: true
+            running: win.rung
+            onTriggered: island.advance((Date.now() - scene._t0) / 1000)
         }
         PourFace {
-            anchors.horizontalCenter: parent.horizontalCenter
+            // Still while the Island moves round it, as in the real one: a centre anchor moves in whole pixels and would shake
+            x: (parent.width - width) / 2
             width: scene.faceSize.width
             height: scene.faceSize.height
             scene: scene
@@ -168,7 +195,11 @@ Window {
     Timer {
         interval: Math.max(1, win.stopS * 1000)
         running: win.rung && win.stopS >= 0
-        onTriggered: scene.dismiss()
+        // On the dot, however late this timer fires
+        onTriggered: {
+            scene.dismiss();
+            scene._stopAt = win.stopS;
+        }
     }
     Timer {
         interval: Math.max(1, win.grabS * 1000 - 1000)
@@ -178,10 +209,13 @@ Window {
     Timer {
         interval: win.grabS * 1000
         running: win.rung
-        onTriggered: win.contentItem.grabToImage(r => {
-            console.warn("frames in the last second:", win.frames);
-            r.saveToFile(win.args[win.at]);
-            Qt.quit();
-        })
+        onTriggered: {
+            island.advance(win.grabS);
+            win.contentItem.grabToImage(r => {
+                console.warn("frames in the last second:", win.frames);
+                r.saveToFile(win.args[win.at]);
+                Qt.quit();
+            });
+        }
     }
 }

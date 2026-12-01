@@ -3,6 +3,17 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **The Island's sheet narrows as it folds.** Once the sand is out, the sheet goes from 432 × 264 px to 302 × 172 in one move: the three buttons with 18 px on each side, the margin the name's row already had, and still never narrower than the Island at rest. Both sizes are given to the Island at the same moment and it moves them on its one spring, so the width and the height leave and arrive together. The name and the buttons are laid out at the folded width from the ring and do not move while the Island opens, folds and closes round them; a long name is cut at that width from the start. Sizes in `PourScene.sheet` (`slimW`); covered by `tests/qml/tst_pourAlert.qml`.
+
+### Fixed
+
+- **The glass no longer jumps as the sheet folds.** The chamber took the folded size in one frame while the Island was still on its way; it now follows the Island down and in, 6 px from its edges all the way, its corners concentric. The Island gives no progress, so the fold is read from its live width (`PourMotion.folded`); covered by `tests/pour-motion.test.js`.
+- Preview: the stand-in Island of `scripts/preview/pour.qml` moves on the real Island's spring (stiffness 560, damping 37) in place of a 300 ms ease, and holds the sheet still while it moves. Its size is worked out from the moment of the picture, not from timers that fire late under load, so every run draws the same Island and the pictures of a film are evenly spaced. `docs/images/pour.gif` is made again.
+
 ## 3.0.0 - 2026-12-01
 
 ### Changed

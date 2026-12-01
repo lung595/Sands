@@ -7,8 +7,8 @@ import "components/alert"
 // stubs: qs
 // layout: tree
 // Offscreen test of the Island pour: the scene opens at the ring, asks the
-// Island for its sheet (never narrower than the Island at rest, slimmer once
-// the sand is out), lets its buttons be clicked once the sheet is open, stops
+// Island for its sheet (never narrower than the Island at rest, lower and
+// narrower once the sand is out), lets its buttons be clicked once the sheet is open, stops
 // its clock once the sand has settled, closes the sheet and says finished
 // after the sand has gone back up. The face tells the Island its size and
 // that it is ready. Run with tests/qml/run.sh; any failure prints FAIL.
@@ -76,6 +76,7 @@ ShellRoot {
                 island: Qt.rect(340, 0, 600, 40)
             });
             check(broad && broad.faceSize.width === 600 && broad.faceSize.height === 264, "the sheet is never narrower than the Island at rest");
+            check(broad && broad.slimSize.width === 600 && broad.slimSize.height === 172, "nor once folded");
             broad?.destroy();
             check(ctl.ready && ctl.w === 432 && ctl.h === 264, "the face tells the Island the size of the open sheet and is ready");
             return true;
@@ -93,7 +94,7 @@ ShellRoot {
             pour.dismiss();
             pour.dismiss();
             check(!pour.actionsLive, "stopped: the buttons are off");
-            check(ctl.w === 432 && ctl.h === 172, "the sand is out: the sheet is slimmer, as wide");
+            check(pour.folded && ctl.w === 302 && ctl.h === 172, "the sand is out: the sheet is lower and narrower");
             pour.name = "";
             check(pour.shownName === "Pasta", "the stopped timer keeps its name while the sand goes back up");
             return true;

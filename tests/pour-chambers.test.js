@@ -36,7 +36,7 @@ function scene(t, stopAt) {
 }
 const col = { r: 0.5, g: 0.4, b: 0.9 }, pal = { island: col, primary: col, text: col };
 const box = (w, h, top, rr) => ({ l: 6, r: w - 6, t: top, b: h - 6, m: w / 2, rr: rr, g: 6 });
-const BOXES = [box(432, 264, 108, 18), box(640, 238, 68, 18), box(432, 172, 108, 18), box(432, 264, 108, 0), box(208, 40, 30, 2)];
+const BOXES = [box(432, 264, 108, 18), box(640, 238, 68, 18), box(432, 172, 108, 18), box(302, 172, 108, 18), box(367, 218, 108, 18), box(432, 264, 108, 0), box(208, 40, 30, 2)];
 
 for (const [what, draw] of [["the glass", (c, b, sc) => C.paint(c, b, sc, pal)], ["the sand", (c, b, sc) => C.paintSand(c, b, sc, 12)], ["the mask", (c, b) => C.paintMask(c, b)]]) {
     const bad = [];

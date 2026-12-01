@@ -39,6 +39,11 @@ eq(M.CLOSE_S < M.EXIT_S, true, "the sheet starts to close before the exit ends")
 s = at(1 + M.EXIT_S + 0.01, 1);
 eq([s.heap, s.done], [0, true], "a stop during the pour ends the same way");
 
+// The fold, read from the Island's live width: 0 open, 1 folded, never outside
+eq([M.folded(432, 432, 302), M.folded(367, 432, 302), M.folded(302, 432, 302)], [0, 0.5, 1], "the fold follows the Island's width");
+eq([M.folded(436, 432, 302), M.folded(300, 432, 302), M.folded(208, 432, 302)], [0, 1, 1], "past either size (the Island's spring, or closing) the fold stays at its end");
+eq([M.folded(600, 600, 600), M.folded(432, 432, 431)], [1, 1], "an Island that does not narrow folds in one step");
+
 // Never NaN, whatever the moment
 let bad = 0;
 for (const stopAt of [undefined, 0, 0.1, 2, 12])

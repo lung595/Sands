@@ -24,10 +24,12 @@ Item {
     onNameChanged: if (name)
         _lastName = name
     readonly property string shownName: PlainText.plain(name || _lastName) || "Timer"
-    // The open sheet, two centred rows over the sand. w: width; open and slim:
-    // height with the sand and once it is out; head: where the chamber starts
+    // The open sheet, two centred rows over the sand. w and open: width and
+    // height with the sand; slimW and slim: once it is out; head: where the
+    // chamber starts
     readonly property var sheet: ({
             w: 432,
+            slimW: 302,
             open: 264,
             slim: 172,
             head: 108
@@ -85,8 +87,13 @@ Item {
     // Seconds from the open sheet to the floor of the screen
     readonly property real fall: M.fallT(height - 24 - (_restTop + sheet.open))
     // The sheet the Island opens to, never narrower than the Island at rest:
-    // open at the ring, slimmer once the sand is out. Steps, the Island animates between them
-    readonly property size faceSize: Qt.size(Math.max(sheet.w, _restW), st.slim < 0.5 ? sheet.open : sheet.slim)
+    // open at the ring, lower and narrower once the sand is out. Steps: both
+    // sizes change at once and the Island moves them on one spring, so the
+    // fold is one move
+    readonly property bool folded: st.slim >= 0.5
+    readonly property size openSize: Qt.size(Math.max(sheet.w, _restW), sheet.open)
+    readonly property size slimSize: Qt.size(Math.max(sheet.slimW, _restW), sheet.slim)
+    readonly property size faceSize: folded ? slimSize : openSize
     // The sand is back up: the Island closes its sheet
     readonly property bool closing: st.s >= M.CLOSE_S
 
