@@ -218,16 +218,6 @@ function inFinalSeconds(timers, now) {
     return timers.some(t => t.state === "running" && t.endAt - now > 0 && t.endAt - now <= TICK_WINDOW_MS);
 }
 
-// The running timer nearest its end inside the last seconds, or null: the
-// Island pour opens for it before it rings
-function closing(timers, now) {
-    let best = null;
-    for (const t of timers || [])
-        if (t.state === "running" && t.endAt - now > 0 && t.endAt - now <= TICK_WINDOW_MS && (best === null || t.endAt < best.endAt))
-            best = t;
-    return best;
-}
-
 // Milliseconds until the displayed second of any timer changes, so the
 // engine wakes about once per second; -1 when nothing needs a wake-up
 // (everything paused or no timer).

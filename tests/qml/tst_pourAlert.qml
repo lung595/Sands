@@ -3,15 +3,15 @@ import Quickshell
 import qs.Common
 import "components/alert"
 
-// needs: components/alert/DuneAlert.qml components/alert/HaloScene.qml components/alert/HaloRim.qml components/alert/HaloMotion.js components/alert/AlertPolicy.js components/alert/PourScene.qml components/alert/PourFace.qml components/alert/PourMotion.js components/alert/SandTint.js components/daemon/PlainText.js
+// needs: components/alert/PourScene.qml components/alert/PourFace.qml components/alert/PourChambers.js components/alert/PourMotion.js components/alert/SandTint.js components/daemon/PlainText.js
 // stubs: qs
 // layout: tree
-// Offscreen test of the Island pour: the host opens its scene ahead of the
-// ring (peek) under the same rules as a ring and the ring keeps that scene;
-// the scene itself asks the Island for its sheet (half open, open), lets its
-// buttons be clicked only once ringing, stops its clock once the sand has
-// settled, closes the sheet and says finished after the sand has gone back
-// up. The face tells the Island its size and that it is ready. Run with tests/qml/run.sh; any failure prints FAIL.
+// Offscreen test of the Island pour: the scene opens at the ring, asks the
+// Island for its sheet (never narrower than the Island at rest, slimmer once
+// the sand is out), lets its buttons be clicked once the sheet is open, stops
+// its clock once the sand has settled, closes the sheet and says finished
+// after the sand has gone back up. The face tells the Island its size and
+// that it is ready. Run with tests/qml/run.sh; any failure prints FAIL.
 ShellRoot {
     id: root
 
@@ -26,20 +26,6 @@ ShellRoot {
         }
     }
 
-    DuneAlert {
-        id: host
-        layerShell: true
-        windowed: false
-        kind: "dune"
-        duneScene: Item {
-            readonly property bool ringing: !host.peeking
-            signal finished
-            function dismiss() {
-                finished();
-            }
-        }
-    }
-
     Item {
         width: 1280
         height: 720
@@ -48,7 +34,6 @@ ShellRoot {
             anchors.fill: parent
             island: Qt.rect(536, 0, 208, 40)
             name: "Pasta"
-            endAt: Date.now() + 400
             onFinished: root.over = true
         }
         // The Island's controller as the face uses it
@@ -84,42 +69,20 @@ ShellRoot {
     }
 
     property var steps: [function () {
-            host.kind = "none";
-            host.peek();
-            check(!host.showing, "no alert chosen: no peek");
-            host.kind = "dune";
-            host.fullscreen = true;
-            host.peek();
-            check(!host.showing, "full screen: no peek");
-            host.fullscreen = false;
-            host.peek();
-            check(host.showing && host.peeking && host.scene.ringing === false, "peek opens the scene, not ringing yet");
-            const before = host.scene;
-            host.ring(true);
-            check(host.showing && !host.peeking && host.scene === before && before.ringing, "the ring keeps the scene opened by the peek");
-            host.dismiss();
-            check(!host.showing && !host.peeking, "dismissed");
-            host.peek();
-            host.dismiss();
-            check(!host.showing && !host.peeking, "a peek that never rings is dismissed too");
-            host.peek();
-            host.fullscreen = true;
-            host.ring(true);
-            check(!host.showing, "a ring that no longer applies closes the peek");
-
-            check(pour.animating && !pour.actionsLive, "last seconds: the clock runs, the buttons are off");
-            check(ctl.ready && ctl.w >= 320 && ctl.h > 90, "the face tells the Island its size and is ready");
-            return true;
-        }, function () {
-            if (pour.st.half < 0.9)
-                return false;
-            check(pour.faceSize.width >= 320 && pour.faceSize.height > 90 && pour.st.open === 0, "half open before the ring");
-            pour.ringing = true;
+            check(pour.animating && !pour.actionsLive, "at the ring: the clock runs, the buttons wait for the sheet");
+            check(pour.st.level === 1 && pour.st.heap === 0, "at the ring: the sheet is full, nothing on the floor");
+            // An Island wider at rest than the sheet
+            const broad = Qt.createComponent(Qt.resolvedUrl("components/alert/PourScene.qml")).createObject(root, {
+                island: Qt.rect(340, 0, 600, 40)
+            });
+            check(broad && broad.faceSize.width === 600 && broad.faceSize.height === 264, "the sheet is never narrower than the Island at rest");
+            broad?.destroy();
+            check(ctl.ready && ctl.w === 432 && ctl.h === 264, "the face tells the Island the size of the open sheet and is ready");
             return true;
         }, function () {
             if (pour.st.open < 0.95)
                 return false;
-            check(pour.actionsLive && ctl.w > 600 && ctl.h > 200, "ringing: open, the buttons take clicks");
+            check(pour.actionsLive && ctl.w === 432 && ctl.h === 264, "open: the buttons take clicks");
             check(!pour.closing, "ringing: the sheet stays open");
             return true;
         }, function () {
@@ -130,7 +93,7 @@ ShellRoot {
             pour.dismiss();
             pour.dismiss();
             check(!pour.actionsLive, "stopped: the buttons are off");
-            check(ctl.h < 200, "the sand is out: the sheet is slimmer");
+            check(ctl.w === 432 && ctl.h === 172, "the sand is out: the sheet is slimmer, as wide");
             pour.name = "";
             check(pour.shownName === "Pasta", "the stopped timer keeps its name while the sand goes back up");
             return true;

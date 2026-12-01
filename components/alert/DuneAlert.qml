@@ -38,9 +38,6 @@ Item {
 
     // True while test() plays
     property bool _testing: false
-    // True from peek() to the ring: the scene is open ahead of the ring
-    property bool _peeking: false
-    readonly property bool peeking: _peeking
     // Read by the wiring, which names the test "Pasta" in the dune legend too
     readonly property bool testing: _testing
     // How long a test stays before it dismisses itself
@@ -69,29 +66,12 @@ Item {
         testEnd.stop();
         loader.active = false;
         _testing = false;
-        _peeking = false;
-    }
-
-    // Called a few seconds before the ring, for a scene that opens early (the
-    // Island pour). Same rules as a ring; the scene reads `peeking`.
-    function peek() {
-        if (loader.active || !_scene || !AlertPolicy.shouldShow(kind, when, soundState, fullscreen, showOverFullscreen))
-            return;
-        _peeking = true;
-        loader.active = true;
     }
 
     // Called at the ring point. `again`: an alert already on screen rises
     // once more (a new timer rang during the ring)
     function ring(again) {
         const show = _scene && AlertPolicy.shouldShow(kind, when, soundState, fullscreen, showOverFullscreen);
-        // The scene opened ahead of this ring carries on, unless the alert no longer applies
-        if (_peeking) {
-            _peeking = false;
-            if (!show)
-                _loaderOff();
-            return;
-        }
         // A real alert replaces a test that is still playing; a new timer
         // replaces the alert on screen only when its own alert is shown
         if (_testing || (again === true && loader.active && show))

@@ -33,9 +33,6 @@ Item {
     // The Island pour: Last grains leaves from the Island of a screen that has
     // one on its top edge. Switched off, or under Reduce motion, the plain dune stays.
     readonly property bool pours: Policy.kindOf(kind) === "dune" && Styles.pours(style, _read("pourFromIsland", true), SettingsData.reduceMotion)
-    // The running timer in its last seconds, which the pour opens for
-    readonly property var closing: Lifecycle.closing(engine.timers, engine.now)
-    readonly property int _closingId: closing ? closing.id : -1
 
     // The Island of a screen the sand can leave from, or null. DMS 2.1 has no
     // plugin interface for the Island: Sands lends its sheet to the power menu
@@ -86,28 +83,6 @@ Item {
     }
     readonly property bool _aimedAtIsland: _screenNames.some(n => _island(n) !== null)
 
-    // A timer enters its last seconds: the sheet opens ahead of the ring. It
-    // leaves them without ringing (paused, removed, more time): the sheet closes.
-    on_ClosingIdChanged: {
-        if (_closingId < 0) {
-            if (alert.peeking)
-                giveUp.restart();
-            return;
-        }
-        giveUp.stop();
-        if (!pours || alert.showing)
-            return;
-        _aim();
-        if (_aimedAtIsland)
-            alert.peek();
-    }
-    // The last seconds end one clock step before the ring is announced
-    Timer {
-        id: giveUp
-        interval: 600
-        onTriggered: if (alert.peeking)
-            alert.dismiss()
-    }
     // The screens of the alert on screen now, chosen when it starts
     property var _screenNames: []
 
@@ -197,7 +172,7 @@ Item {
         soundState: root._soundState
         showOverFullscreen: root.overFullscreen
         screenNames: root._screenNames
-        timerName: root.lastRinging ? root.engine.displayLabel(root.lastRinging) : root.closing ? root.engine.displayLabel(root.closing) : ""
+        timerName: root.lastRinging ? root.engine.displayLabel(root.lastRinging) : ""
         // The dune needs its whole rise before a test dismisses it
         testMs: root._aimedAtIsland ? 6500 : Policy.kindOf(root.kind) === "dune" ? Math.round(Motion.DURATION[Styles.drawnOf(root.style)] * 1000) + 1500 : 2500
         duneScene: DuneWindows {
@@ -208,8 +183,6 @@ Item {
             overFullscreen: alert.showOverFullscreen
             seed: root._seed
             screenNames: root._screenNames
-            ringing: !alert.peeking
-            endAt: root.closing ? root.closing.endAt : 0
             island: name => root._island(name)
             sheetAlpha: Styles.sheetAlpha(root._read("pourOpacity", Styles.SHEET_DEFAULT))
             // "+1 min" on a ringing timer restarts it for that long; the ring ends and the sand goes back up

@@ -135,7 +135,7 @@ eq((src("DuneWindows.qml").match(/model: Array\.prototype\.filter\.call\(Policy\
 eq((ring.match(/screenNames: root\._screenNames/g) || []).length, 2, "the wiring hands the chosen screens to the halo host and to the dune");
 eq(/screenNames: root\.screenNames/.test(src("DuneAlert.qml")), true, "the host hands them to the halo");
 eq(/property: "screenNames"/.test(src("HaloScene.qml")), true, "the halo scene hands them to its windows");
-eq((ring.match(/_aim\(\);/g) || []).length, 3, "the screens are chosen at the ring point, at a test and when the pour opens ahead of the ring");
+eq((ring.match(/_aim\(\);/g) || []).length, 2, "the screens are chosen at the ring point and at a test");
 eq(keys.includes("visualAlert"), false, "the pending placeholder row is replaced");
 eq(/DuneAlert\s*\{/.test(qml), false, "the page holds no alert host of its own: the test goes through the daemon");
 eq(/daemon\.testAlert\(\)/.test(qml), true, "Test the alarm asks the daemon");

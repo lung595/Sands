@@ -276,7 +276,7 @@ Item {
             compare(sw.defaultValue, true);
             compare(sw.value, true);
             verify(sw.visible && sw.height > 0);
-            verify(sw.description.indexOf("Island") >= 0 && sw.description.indexOf("last 10 seconds") >= 0, sw.description);
+            verify(sw.description.indexOf("Island") >= 0 && sw.description.indexOf("at the ring") >= 0, sw.description);
             wait(50);
             verify(sw.y > row("duneStyle").y && sw.y < row("alertScreen").y, "right under the style cards");
             sw.value = false;

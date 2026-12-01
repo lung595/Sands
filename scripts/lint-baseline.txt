@@ -75,9 +75,6 @@ components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
 components/alert/RingAlert.qml	unqualified	Unqualified access	alert
-components/alert/RingAlert.qml	unqualified	Unqualified access	alert
-components/alert/RingAlert.qml	unqualified	Unqualified access	root
-components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
 components/alert/RingAlert.qml	unqualified	Unqualified access	root
@@ -187,7 +184,6 @@ tests/qml/tst_historySweep.qml	import	HistorySweep was not found. Did you add al
 tests/qml/tst_historySweep.qml	signal-handler-parameters	Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?	onExited
 tests/qml/tst_noticeRunner.qml	import	NoticeRunner was not found. Did you add all imports and dependencies?	NoticeRunner
 tests/qml/tst_pillClock.qml	import	PillClock was not found. Did you add all imports and dependencies?	PillClock
-tests/qml/tst_pourAlert.qml	import	DuneAlert was not found. Did you add all imports and dependencies?	DuneAlert
 tests/qml/tst_pourAlert.qml	import	File or directory you are trying to import does not exist: tests/qml/components/alert.	import
 tests/qml/tst_pourAlert.qml	import	PourFace was not found. Did you add all imports and dependencies?	PourFace
 tests/qml/tst_pourAlert.qml	import	PourScene was not found. Did you add all imports and dependencies?	PourScene

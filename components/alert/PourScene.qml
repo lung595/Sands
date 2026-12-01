@@ -5,10 +5,9 @@ import "../daemon/PlainText.js" as PlainText
 import "PourMotion.js" as M
 import "SandTint.js" as Tint
 
-// The Island pour, the part over the whole screen: the Island opens its own
-// sheet (PourFace, half open for the last seconds, open at the ring), the sand
-// falls through its bottom edge and heaps into the dune; Stop sends the sand
-// back up. This item keeps the clock both share. Pure of windows, so the layer
+// The Island pour, the part over the whole screen: at the ring the Island
+// opens its own sheet (PourFace), the sand falls through its bottom edge and
+// heaps into the dune; Stop sends the sand back up. This item keeps the clock both share. Pure of windows, so the layer
 // host, the preview and the tests use the same item. Cost rules as for the
 // band: one plain Timer advances the clock (no QML animation loops), it stops
 // by itself once the sand has settled, and only a column under the Island and
@@ -25,15 +24,19 @@ Item {
     onNameChanged: if (name)
         _lastName = name
     readonly property string shownName: PlainText.plain(name || _lastName) || "Timer"
-    // When the timer rings (ms since the epoch); read once, as the sheet opens
-    property double endAt: 0
-    // False for the last seconds, true from the ring
-    property bool ringing: false
+    // The open sheet, two centred rows over the sand. w: width; open and slim:
+    // height with the sand and once it is out; head: where the chamber starts
+    readonly property var sheet: ({
+            w: 432,
+            open: 264,
+            slim: 172,
+            head: 108
+        })
 
     // The buttons of the sheet take clicks
-    readonly property bool actionsLive: _rung && st.s < 0 && st.open > 0.6
+    readonly property bool actionsLive: st.s < 0 && st.open > 0.6
     readonly property bool animating: clock.running
-    readonly property var st: M.stateAt(t, _ringAt, _rung, _stopAt, fall)
+    readonly property var st: M.stateAt(t, _stopAt, fall)
 
     signal stopRequested
     signal extendRequested(int minutes)
@@ -48,29 +51,16 @@ Item {
         _stopAt = t;
     }
 
+    // Seconds since the ring: the scene is created by it
     property real t: 0
     property double _t0: Date.now()
-    property real _ringAt: 0
-    property bool _rung: false
     property real _stopAt: Infinity
 
-    function _ring() {
-        if (_rung)
-            return;
-        _ringAt = t;
-        _rung = true;
-    }
-    onRingingChanged: if (ringing)
-        _ring()
     Component.onCompleted: {
         _restW = island.width;
-        _restBottom = island.y + island.height;
+        _restTop = island.y;
         _lastName = name;
         _t0 = Date.now();
-        if (ringing)
-            _ring();
-        else
-            _ringAt = Math.max(0, (endAt - _t0) / 1000);
     }
 
     // shortcut: 60 Hz whatever the display, raise it if the fall looks stepped on a fast screen
@@ -91,12 +81,12 @@ Item {
     readonly property real exitY: island.y + island.height
     // The Island at rest, read once as the scene opens
     property real _restW: 208
-    property real _restBottom: 40
+    property real _restTop: 0
     // Seconds from the open sheet to the floor of the screen
-    readonly property real fall: M.fallT(height - 24 - (_restBottom + 199))
-    // The sheet the Island opens to: half open for the last seconds, open at
-    // the ring, slimmer once the sand is out. Steps, the Island animates between them
-    readonly property size faceSize: !_rung ? Qt.size(Math.max(320, _restW), 104) : st.slim < 0.5 ? Qt.size(640, 238) : Qt.size(640, 138)
+    readonly property real fall: M.fallT(height - 24 - (_restTop + sheet.open))
+    // The sheet the Island opens to, never narrower than the Island at rest:
+    // open at the ring, slimmer once the sand is out. Steps, the Island animates between them
+    readonly property size faceSize: Qt.size(Math.max(sheet.w, _restW), st.slim < 0.5 ? sheet.open : sheet.slim)
     // The sand is back up: the Island closes its sheet
     readonly property bool closing: st.s >= M.CLOSE_S
 
@@ -136,24 +126,8 @@ Item {
         const s = st.s, from = st.from, u = st.heap;
         const yF = exitY, yG = height - M.duneH(cx, u, 0, cx);
 
-        // Grains of the last seconds, each with one small bounce
-        for (let i = 0; i < M.LEAKS && s <= 0; i++) {
-            const tau = t - M.leakAt(i, _ringAt);
-            if (!(tau > 0))
-                continue;
-            const x = cx + (M.rnd(i + 5) - 0.5) * 10 + (M.rnd(i + 9) - 0.5) * 24 * tau;
-            const y = yF + M.fallY(tau);
-            if (y < yG) {
-                _grain(c, x, y, i);
-                continue;
-            }
-            const b = tau - M.fallT(yG - yF), lift = 130 * b - 1300 * b * b;
-            if (lift > 0)
-                _grain(c, x + (M.rnd(i + 3) - 0.5) * 160 * b, yG - lift, i);
-        }
-
         // The thread: wide at the edge, drawn thin by its own speed, breaking up at the end
-        if (_rung && t > from && s <= 0) {
+        if (t > from && s <= 0) {
             let pts = [];
             for (let y = yF; y <= yG + 4; y += 5) {
                 const tau = M.fallT(y - yF), e = t - tau, x = (e - from) / M.POUR_S;

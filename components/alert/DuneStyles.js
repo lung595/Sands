@@ -36,8 +36,8 @@ function pourNote(reduceMotion, allowed) {
     if (reduceMotion === true)
         return "Reduce motion is on, so the sand does not pour out of a DMS Island: the plain dune is drawn.";
     return allowed === false
-        ? "Off: the plain dune rises, and the Island does not open for the last 10 seconds."
-        : "On a screen with a DMS Island on its top edge, the sand pours out of the Island, which opens halfway for the last 10 seconds.";
+        ? "Off: the plain dune rises, and the Island does not open."
+        : "On a screen with a DMS Island on its top edge, the Island opens at the ring and the sand pours out of it.";
 }
 
 function isDrawn(value) {

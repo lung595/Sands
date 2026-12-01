@@ -22,10 +22,6 @@ Item {
     // Names of the screens to draw on, taken at the ring point; a list that
     // matches no screen draws on all of them
     property var screenNames: []
-    // False while the scene is open ahead of the ring: only the pour shows then
-    property bool ringing: true
-    // When the timer the scene opened for rings, ms since the epoch
-    property double endAt: 0
     // Given by the wiring: screen name → { host, surface, content, controller,
     // color, alpha } of an Island the sand can leave from, or null
     property var island: null
@@ -80,7 +76,7 @@ Item {
             Component.onCompleted: covered = CompositorService.fullscreenToplevelOnScreen(modelData)
 
             screen: modelData
-            visible: root.ringing && Policy.shouldShow(Policy.DEFAULT_KIND, "always", {}, covered, root.overFullscreen)
+            visible: Policy.shouldShow(Policy.DEFAULT_KIND, "always", {}, covered, root.overFullscreen)
             color: "transparent"
             anchors {
                 left: true
@@ -146,8 +142,6 @@ Item {
                 anchors.fill: parent
                 island: Qt.rect(pwin.sf.currentScreenX, pwin.sf.currentScreenY, pwin.sf.currentVisualWidth, pwin.sf.currentVisualHeight)
                 name: root.name
-                endAt: root.endAt
-                ringing: root.ringing
                 onStopRequested: root.stopRequested()
                 onExtendRequested: minutes => root.extendRequested(minutes)
                 // The sand is back up: the Island closes its sheet

@@ -1,12 +1,13 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import qs.Common
 import qs.Widgets
+import "PourChambers.js" as Chambers
 import "PourMotion.js" as M
 
-// The sand's sheet inside the DMS Island: the glass chamber and the sand left
-// in it, the last seconds' countdown, then the name and the actions once
-// ringing. The Island loads it in the slot Sands borrows (DuneWindows) and
+// The sand's sheet inside the DMS Island: the name and the actions, over the
+// glass chamber and the sand left in it. The Island loads it in the slot Sands borrows (DuneWindows) and
 // draws the sheet itself, so colour, blur, shadow and corners are the user's
 // DMS ones. The clock and the sand tints come from the PourScene.
 Item {
@@ -25,6 +26,28 @@ Item {
     property real sheetAlpha: 0.95
     // Bottom corners of the Island's sheet
     property real radius: Theme.cornerRadius
+
+    // The chamber in the sheet: an even 6 px from the sides and the bottom, its
+    // corners concentric with the sheet's. With the size of a device pixel and
+    // where the sheet sits in the window, for the hairlines. Null while too small.
+    function chamberBox() {
+        const W = view.width, H = view.height, g = 6, ct = scene.sheet.head - 16 + 16 * scene.st.open, ch = H - g - ct;
+        if (ch < 4 || W - 2 * g < 8)
+            return null;
+        const r = Math.max(0, Math.min(radius, H / 2, W / 2)), at = view.mapToItem(null, 0, 0);
+        return {
+            l: g,
+            r: W - g,
+            t: ct,
+            b: H - g,
+            m: W / 2,
+            rr: Math.max(0, Math.min(r - g, ch / 2)),
+            g: g,
+            px: 1 / Screen.devicePixelRatio,
+            ox: at.x,
+            oy: at.y
+        };
+    }
 
     readonly property size want: scene.faceSize
     onWantChanged: report()
@@ -45,6 +68,66 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.max(0, Math.min(face.width, face.liveWidth))
         height: Math.max(0, Math.min(face.height, face.liveHeight))
+    }
+
+    // The sand on a layer of its own, blurred and cut to the glass, under the
+    // sheet that paints the glass. The layer is `pad` larger than the sheet
+    // all round, so the blur finds sand past the walls. Nothing here repaints
+    // once the scene's clock has stopped.
+    Item {
+        id: behind
+        anchors.fill: view
+        anchors.margins: -pad
+        readonly property real pad: 12
+        // Changes only when the glass moves by a device pixel
+        readonly property string glassAt: {
+            const b = face.chamberBox();
+            return b ? [b.l, b.r, b.t, b.b, b.rr].map(v => Math.round(v / b.px)).join() : "";
+        }
+        onGlassAtChanged: glassMask.requestPaint()
+
+        Canvas {
+            id: sandLayer
+            anchors.fill: parent
+            visible: false
+            property real tt: face.scene.t
+            onTtChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onPaint: {
+                const c = getContext("2d"), b = face.chamberBox();
+                c.reset();
+                if (!b)
+                    return;
+                c.translate(behind.pad, behind.pad);
+                Chambers.paintSand(c, b, face.scene, behind.pad);
+            }
+        }
+        Canvas {
+            id: glassMask
+            anchors.fill: parent
+            visible: false
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onPaint: {
+                const c = getContext("2d"), b = face.chamberBox();
+                c.reset();
+                if (!b)
+                    return;
+                c.translate(behind.pad, behind.pad);
+                Chambers.paintMask(c, b);
+            }
+        }
+        MultiEffect {
+            anchors.fill: parent
+            source: sandLayer
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blurMax: 16
+            blur: Chambers.BLUR / 16
+            maskEnabled: true
+            maskSource: glassMask
+        }
     }
 
     Canvas {
@@ -72,7 +155,7 @@ Item {
         onPaint: {
             const c = getContext("2d");
             c.reset();
-            const scene = face.scene, st = scene.st, W = width, H = height, m = W / 2;
+            const scene = face.scene, W = width, H = height;
             const r = Math.max(0, Math.min(face.radius, H / 2, W / 2));
             // The Island's own look at the top, turning sheetAlpha solid at 70 % of the height
             const a = face.islandAlpha, o = face.sheetAlpha > a ? (face.sheetAlpha - a) / (1 - a) : 0;
@@ -85,57 +168,14 @@ Item {
                 c.fillStyle = fade;
                 c.fill();
             }
-            // The chamber: an even 6 px from the sides and the bottom, its corners concentric with the sheet's
-            const g = 6, cl = g, cr = W - g, ct = 52 + 16 * st.open, cb = H - g, ch = cb - ct;
-            if (ch < 4 || cr - cl < 8)
+            const b = face.chamberBox();
+            if (!b)
                 return;
-            const rr = Math.max(0, Math.min(r - g, ch / 2));
-            c.save();
-            box(c, cl, ct, cr - cl, ch, rr, rr);
-            c.clip();
-            const glass = c.createLinearGradient(0, ct, 0, cb);
-            glass.addColorStop(0, Qt.darker(face.islandColor, 1.8));
-            glass.addColorStop(1, Qt.lighter(face.islandColor, 1.2));
-            c.fillStyle = glass;
-            c.fillRect(cl, ct, cr - cl, ch);
-            // The level drops and a crater widens over the way out
-            const pouring = scene._rung && scene.t > st.from;
-            const lh = Math.max(st.level * 0.74 * ch, st.resid);
-            const kc = !pouring ? 0 : st.s > 0 ? 0.92 * (1 - M.smooth(st.s / 0.3)) : 0.92 * M.smooth((scene.t - st.from) / 0.3);
-            const wc = 50 + 230 * (1 - st.level);
-            const top = x => cb - lh * (1 - kc * Math.exp(-Math.pow((x - m) / wc, 2))) - 1.5 * Math.sin(x * 0.05 + 1);
-            for (let pass = 0; pass < 2; pass++) {
-                c.beginPath();
-                c.moveTo(cl, cb);
-                for (let x = cl; x <= cr; x += 4)
-                    c.lineTo(x, pass === 0 ? top(x) : cb - (cb - top(x)) * 0.46);
-                c.lineTo(cr, cb);
-                c.closePath();
-                c.fillStyle = scene.sand[pass === 0 ? 2 : 1];
-                c.fill();
-            }
-            c.globalAlpha = 0.4;
-            for (let i = 0; i < 110; i++) {
-                const x = cl + M.rnd(i + 40) * (cr - cl);
-                c.fillStyle = scene.sand[i % 3 === 0 ? 3 : 0];
-                c.fillRect(x, cb - M.rnd(i + 900) * (cb - top(x)) * 0.94, 2, 2);
-            }
-            // A slant of light on the glass
-            c.globalAlpha = 0.05;
-            c.fillStyle = "#ffffff";
-            c.beginPath();
-            c.moveTo(cl + 30, ct);
-            c.lineTo(cl + 90, ct);
-            c.lineTo(cl + 40, cb);
-            c.lineTo(cl - 20, cb);
-            c.closePath();
-            c.fill();
-            c.restore();
-            c.globalAlpha = 0.6;
-            c.strokeStyle = Theme.outlineVariant;
-            c.lineWidth = 1;
-            box(c, cl + 0.5, ct + 0.5, cr - cl - 1, ch - 1, rr, rr);
-            c.stroke();
+            Chambers.paint(c, b, scene, {
+                island: face.islandColor,
+                primary: Theme.primary,
+                text: Theme.surfaceText
+            });
         }
     }
 
@@ -144,55 +184,18 @@ Item {
         anchors.fill: view
         clip: true
 
-        // The last seconds: a large digit that beats once per second
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 3
-            height: 46
-            spacing: 14
-            opacity: face.scene._rung ? 1 - M.clamp((face.scene.t - face.scene._ringAt) / 0.12) : M.clamp(face.scene.st.half * 2 - 0.5)
-
-            StyledText {
-                readonly property real secs: Math.max(0.001, face.scene._ringAt - face.scene.t)
-                anchors.verticalCenter: parent.verticalCenter
-                width: 50
-                horizontalAlignment: Text.AlignHCenter
-                text: Math.ceil(secs)
-                font.pixelSize: 40
-                font.weight: Font.ExtraBold
-                color: Theme.primary
-                scale: 1 + 0.28 * (1 - M.spring(Math.ceil(secs) - secs, 0.5, 30))
-            }
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                StyledText {
-                    width: Math.min(implicitWidth, 180)
-                    text: face.scene.shownName
-                    font.pixelSize: Theme.fontSizeMedium
-                    font.weight: Font.DemiBold
-                    color: Theme.surfaceText
-                    elide: Text.ElideRight
-                }
-                StyledText {
-                    text: "seconds left"
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
-                }
-            }
-        }
-
-        // Ringing: the name and the actions
+        // The name and the actions in two centred rows: the badge and the name, then the buttons
         Item {
+            id: head
+            readonly property real pad: 18
             width: parent.width
-            height: 52
-            y: 6
-            anchors.horizontalCenter: parent.horizontalCenter
+            height: face.scene.sheet.head
             opacity: M.clamp((face.scene.st.open - 0.35) * 2.5) * (1 - M.clamp((face.scene.st.s - M.CLOSE_S + 0.2) / 0.15))
 
             Rectangle {
                 id: badge
-                x: 18
-                anchors.verticalCenter: parent.verticalCenter
+                x: Math.max(head.pad, (head.width - 52 - title.width) / 2)
+                y: 10
                 width: 40
                 height: 40
                 radius: 20
@@ -205,20 +208,29 @@ Item {
                 }
             }
             Column {
-                anchors.left: badge.right
-                anchors.leftMargin: Theme.spacingM
-                anchors.right: actionRow.left
-                anchors.rightMargin: Theme.spacingM
-                anchors.verticalCenter: parent.verticalCenter
+                id: title
+                x: badge.x + 40 + Theme.spacingM
+                y: 30 - height / 2
+                width: Math.max(0, Math.min(Math.max(Math.ceil(nameSize.advanceWidth) + 1, doneText.implicitWidth), head.width - 2 * head.pad - 40 - Theme.spacingM))
+                // The name's own width, to centre it: the text's implicit width follows its wrapping
+                TextMetrics {
+                    id: nameSize
+                    text: nameText.text
+                    font: nameText.font
+                }
                 StyledText {
+                    id: nameText
                     width: parent.width
                     text: face.scene.shownName
                     font.pixelSize: Theme.fontSizeXLarge
                     font.weight: Font.Bold
                     color: Theme.surfaceText
+                    // One line: StyledText wraps by default, and a long name would run over the sand
+                    maximumLineCount: 1
                     elide: Text.ElideRight
                 }
                 StyledText {
+                    id: doneText
                     text: "Done"
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.surfaceVariantText
@@ -226,9 +238,8 @@ Item {
             }
             Row {
                 id: actionRow
-                anchors.right: parent.right
-                anchors.rightMargin: 18
-                anchors.verticalCenter: parent.verticalCenter
+                x: (head.width - width) / 2
+                y: 78 - height / 2
                 spacing: Theme.spacingS
 
                 Repeater {

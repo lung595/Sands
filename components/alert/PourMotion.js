@@ -1,15 +1,11 @@
 .pragma library
 
-// Motion model of the Island pour: the Island opens as the top bulb of an
-// hourglass, its sand falls down the screen and heaps into the dune. Pure:
-// every value depends only on the times given, so a test replays the same
-// frames and the view just draws them. Times are seconds on the scene's own
-// clock, which starts when the sheet starts to open.
+// Motion model of the Island pour: at the ring the Island opens as the top
+// bulb of an hourglass, its sand falls down the screen and heaps into the
+// dune. Pure: every value depends only on the times given, so a test replays
+// the same frames and the view just draws them. Times are seconds on the
+// scene's own clock, which starts at the ring, as the sheet starts to open.
 
-// Grains that fall one by one before the ring
-var LEAKS = 30;
-// Longest stretch before the ring that the sheet is half open for
-var PEEK_S = 10;
 // From the ring to the floor of the sheet giving way
 var OPEN_S = 0.28;
 // How long the sheet takes to empty
@@ -65,40 +61,26 @@ function poured(x) {
     return 1 - Math.pow(1 - clamp(x), 1.6);
 }
 
-// When grain `i` leaves before a ring planned at `ringAt`: sparse first, a
-// patter at the end. Never, when the sheet opens less than a second before.
-function leakAt(i, ringAt) {
-    const span = Math.min(ringAt, PEEK_S);
-    return span < 1 ? Infinity : ringAt - span + 0.5 + (span - 0.7) * Math.pow(i / (LEAKS - 1), 0.62);
-}
-
-// Everything the view draws at time t.
-//   ringAt: when the timer rings (planned, then the real time once `rung`)
+// Everything the view draws at time t, seconds after the ring.
 //   stopAt: when the alert was dismissed, Infinity until then
 //   fall: seconds the sand takes from the open sheet to the floor
-// Gives the sheet (half = half open, open, slim = folded once empty, closed),
-// the sand left in it (level 0..1 and resid, a few px that never leave), the
-// sand on the floor (heap 0..1), `still` once nothing moves until the stop and
-// `done` once the exit is over.
-function stateAt(t, ringAt, rung, stopAt, fall) {
+// Gives the sheet (open, slim = folded once empty, closed), the sand left in
+// it (level 0..1 and resid, a few px that never leave), the sand on the floor
+// (heap 0..1), `still` once nothing moves until the stop and `done` once the
+// exit is over.
+function stateAt(t, stopAt, fall) {
     const s = t - stopAt;
-    const from = ringAt + OPEN_S;
-    const out = rung ? poured((t - from) / POUR_S) : 0;
-    let leaked = 0;
-    for (let i = 0; i < LEAKS; i++)
-        leaked += smooth((t - leakAt(i, ringAt) - fall * 1.15) / 0.2);
-    const landed = 0.012 * leaked / LEAKS + 0.988 * (rung ? poured((t - from - fall) / POUR_S) : 0);
+    const from = OPEN_S;
     return {
         s: s,
         from: from,
-        half: spring(t),
-        open: rung ? spring(t - ringAt) : 0,
-        slim: rung ? spring(t - from - POUR_S - 0.35, 0.85, 16) : 0,
+        open: spring(t),
+        slim: spring(t - from - POUR_S - 0.35, 0.85, 16),
         closed: spring(s - CLOSE_S, 0.9, 17),
-        level: s > 0 ? 0.75 * smooth((s - 0.18) / 0.5) : (1 - 0.05 * clamp(t / PEEK_S)) * (1 - out),
-        resid: rung ? 15 * smooth((t - from) / 1.5) * (1 - smooth(s / 0.3)) : 0,
-        heap: landed * (1 - smooth(s / 0.62)),
-        still: rung && s < 0 && t > from + POUR_S + fall + 1.6,
+        level: s > 0 ? 0.75 * smooth((s - 0.18) / 0.5) : 1 - poured((t - from) / POUR_S),
+        resid: 15 * smooth((t - from) / 1.5) * (1 - smooth(s / 0.3)),
+        heap: poured((t - from - fall) / POUR_S) * (1 - smooth(s / 0.62)),
+        still: s < 0 && t > from + POUR_S + fall + 1.6,
         done: s > EXIT_S
     };
 }

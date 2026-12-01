@@ -33,8 +33,8 @@ eq([S.pours("grains", false, false), S.pours("grains", true, true), S.pours("gra
 eq([S.pours("wind", true, false), S.pours("wave", true, false), S.pours("nope", true, false)], [false, false, true], "only the style drawn as Last grains pours");
 const ring = imports.harness.read("components/alert/RingAlert.qml");
 eq(/readonly property bool pours: Policy\.kindOf\(kind\) === "dune" && Styles\.pours\(style, _read\("pourFromIsland", true\), SettingsData\.reduceMotion\)/.test(ring), true, "RingAlert.pours follows the saved switch");
-eq((ring.match(/if \(!pours /g) || []).length, 2, "the Island is not read and does not open early when the sand does not pour");
-eq([/Island/.test(S.pourNote(false, true)), /top edge/.test(S.pourNote(false, true)), /last 10 seconds/.test(S.pourNote(false, true))], [true, true, true], "the line says where and when the sand pours");
+eq((ring.match(/if \(!pours /g) || []).length, 1, "the Island is not read when the sand does not pour");
+eq([/Island/.test(S.pourNote(false, true)), /top edge/.test(S.pourNote(false, true)), /at the ring/.test(S.pourNote(false, true))], [true, true, true], "the line says where and when the sand pours");
 eq([/^Off: the plain dune/.test(S.pourNote(false, false)), /does not open/.test(S.pourNote(false, false))], [true, true], "switched off, it says what happens instead");
 eq([/Reduce motion is on/.test(S.pourNote(true, true)), S.pourNote(true, false), S.pourNote(undefined, undefined)], [true, S.pourNote(true, true), S.pourNote(false, true)], "under Reduce motion it says why the plain dune is drawn, whatever the switch");
 eq([S.pourNote(false, true), S.pourNote(false, false), S.pourNote(true, true)].some(t => /[—–]/.test(t)), false, "no em dash");

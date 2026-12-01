@@ -4,7 +4,7 @@ import qs.Common
 // Registers the folder's types (PourScene, DuneBand...) for the createComponent below
 import "components/alert"
 
-// needs: components/alert/DuneWindows.qml components/alert/DuneBand.qml components/alert/GrainsScene.qml components/alert/WindScene.qml components/alert/WaveScene.qml components/alert/PourScene.qml components/alert/PourFace.qml components/alert/AlertPolicy.js components/alert/PourMotion.js components/alert/DuneMotion.js components/alert/DuneStyles.js components/alert/SandTint.js components/daemon/PlainText.js
+// needs: components/alert/DuneWindows.qml components/alert/DuneBand.qml components/alert/GrainsScene.qml components/alert/WindScene.qml components/alert/WaveScene.qml components/alert/PourScene.qml components/alert/PourFace.qml components/alert/PourChambers.js components/alert/AlertPolicy.js components/alert/PourMotion.js components/alert/DuneMotion.js components/alert/DuneStyles.js components/alert/SandTint.js components/daemon/PlainText.js
 // stubs: qs
 // layout: tree
 // The real alert windows compile. The daemon tests swap them for a mock;

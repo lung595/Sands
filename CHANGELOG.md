@@ -3,6 +3,18 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- **The Island opens at the ring only.** It no longer opens halfway for the last 10 seconds: no countdown, no grains falling one by one before the ring. The help line of **Pour out of the Island** and the guide say so.
+- **The open Island is narrower**: 432 px wide in place of 640 (264 px tall with the sand, 172 once it is out), and never narrower than the Island at rest. The timer's name sits centred on top with its badge, the three buttons, unchanged, centred under it. A long name stays on one line and ends in an ellipsis; it used to wrap over the sand.
+- **The sand sits behind frosted glass.** The chamber is cut out of the sheet, so the Island's own see-through and blur show through it, and the sand behind is softly blurred. The glass has one fine line in your accent colour, strongest at the top and open over the drain, a frost that takes the same colour towards the floor, and a short glint in the top left corner. The line's foot brightens while the sand runs. Painted by `components/alert/PourChambers.js`; covered by `tests/pour-chambers.test.js`.
+
+### Removed
+
+- The last-seconds sheet and everything that only served it: `Lifecycle.closing`, `DuneAlert.peek`, the early opening in `RingAlert`, the countdown row of `PourFace`, and in `PourMotion` the single grains (`leakAt`, `LEAKS`, `PEEK_S`) and the half-open state. `PourMotion.stateAt` now counts from the ring: `stateAt(t, stopAt, fall)`.
+
 ## 2.1.0 - 2026-11-30
 
 ### Changed

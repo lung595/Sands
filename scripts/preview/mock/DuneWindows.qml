@@ -13,8 +13,6 @@ Item {
     property bool overFullscreen: false
     property int seed: 1
     property var screenNames: []
-    property bool ringing: true
-    property double endAt: 0
     property var island: null
     property real sheetAlpha: 0.95
 
