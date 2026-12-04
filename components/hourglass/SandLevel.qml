@@ -10,6 +10,9 @@ QtObject {
     required property real progress
     required property var dim
     required property var vol
+    // false when the glass is not drawn (panel closed, card hidden): each step
+    // is applied at once instead of running a 700 ms animation nobody sees.
+    required property bool animate
 
     // Displayed sand: follows `progress` smoothly, but jumps at once on
     // a big change (restart: the flip is what animates).
@@ -17,7 +20,7 @@ QtObject {
     Behavior on shownProgress {
         // Smoothed only for a real visible jump (+1 min, short timer);
         // neither for an invisible step nor for a flip (> 50%).
-        enabled: Math.abs(root.progress - root.shownProgress) < 0.5 && Math.abs(root.progress - root.shownProgress) > 0.004
+        enabled: root.animate && Math.abs(root.progress - root.shownProgress) < 0.5 && Math.abs(root.progress - root.shownProgress) > 0.004
         NumberAnimation {
             duration: 700
             easing.type: Easing.OutCubic

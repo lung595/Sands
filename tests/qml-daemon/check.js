@@ -89,7 +89,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const near = (a, b, slack) => Math.abs(a - b) <= slack;
 
 const RING_FILE = dir + "/tree/sounds/hourglass.ogg";
-const notifyArgs = (name, body) => ["-a", "Sands", "-i", "alarm-symbolic", "-u", "critical", "-p", "-A", "stop=Stop", "-A", "snooze=+5 min", name + " - done", body];
+const notifyArgs = (name, body) => ["-a", "Sands", "-i", "alarm-symbolic", "-u", "critical", "-p", "-A", "stop=Stop", "-A", "snooze=+5 min", "--", name + " - done", body];
 const TEA_NOTE = notifyArgs("Tea", "2 s elapsed");
 const RICE_NOTE = notifyArgs("Rice", "8 s elapsed");
 const closeArgs = id => ["call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.CloseNotification", String(id)];
@@ -202,8 +202,8 @@ const fsList = firstSave ? firstSave.value.value : [];
 check("restore: saved at once with Rice and Pasta ringing", firstSave !== undefined && byId(fsList, 2) && byId(fsList, 2).state === "ringing" && byId(fsList, 0) && byId(fsList, 0).state === "ringing", firstSave && [fsList.map(t => [t.id, t.state])]);
 
 const staleNotes = backCalls.filter(c => c.tool === "notify-send" && c.args.indexOf("-p") < 0);
-check("restore: Pasta gets one quiet note, its end time, no button", staleNotes.length === 1 && same(staleNotes[0].args.slice(0, 4), ["-a", "Sands", "-i", "alarm-symbolic"]) && staleNotes[0].args.length === 5 && /^Pasta finished at \d{1,2}:\d{2}( [AP]M)?$/.test(staleNotes[0].args[4]), staleNotes.map(c => c.args));
-const bNotes = backCalls.filter(c => c.tool === "notify-send" && c.args.indexOf("-p") >= 0).sort((a, b) => a.args[11] < b.args[11] ? 1 : -1);
+check("restore: Pasta gets one quiet note, its end time, no button", staleNotes.length === 1 && same(staleNotes[0].args.slice(0, 4), ["-a", "Sands", "-i", "alarm-symbolic"]) && staleNotes[0].args.length === 6 && staleNotes[0].args[4] === "--" && /^Pasta finished at \d{1,2}:\d{2}( [AP]M)?$/.test(staleNotes[0].args[5]), staleNotes.map(c => c.args));
+const bNotes = backCalls.filter(c => c.tool === "notify-send" && c.args.indexOf("-p") >= 0).sort((a, b) => a.args[12] < b.args[12] ? 1 : -1);
 check("restore: Tea and Rice are notified again, exact argv", bNotes.length === 2 && same(bNotes.map(c => c.args), [TEA_NOTE, RICE_NOTE]) && bNotes.every(c => c.at < stopTea.at), bNotes);
 const bPlays = backCalls.filter(c => c.tool === "pw-play");
 check("restore: the alarm starts again from 30 %", bPlays.length >= 1 && rampOk(bPlays) && bPlays[0].at - restored.at < 1000, bPlays.map(c => [c.at - restored.at].concat(c.args)));

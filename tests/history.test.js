@@ -66,6 +66,33 @@ eq(f.records.length, 8, "all added");
 eq(H.favourites(f), [{ name: "a", count: 3, ms: 5 * MIN }, { name: "b", count: 2, ms: 5 * MIN }, { name: "c", count: 1, ms: 5 * MIN }], "top 3, ties by first start");
 eq(H.favourites(f, 1).length, 1, "count argument");
 
+// A snoozed ring and an alarm keep their journal line, but are no favourite start
+(function () {
+    const L = load("components/daemon/Lifecycle.js");
+    const t0 = t(2026, 10, 10, 9);
+    const tm = L.make(1, 12 * MIN, "pasta", "duration", 0, t0, 60);
+    let h = H.empty();
+    const keep = x => {
+        const r = H.fromTimer(x.label, x.finishedAt, x.total, x.snoozed ? "snooze" : (x.kind === "at" ? "at" : ""));
+        h = H.add(h, r.name, r.start, r.end, NOW, r.kind);
+    };
+    tm.state = "ringing";
+    tm.finishedAt = t0 + 12 * MIN;
+    keep(tm);
+    L.adjust(tm, t0 + 13 * MIN, 5 * MIN, 100 * 60 * MIN);
+    tm.state = "ringing";
+    tm.finishedAt = t0 + 18 * MIN;
+    keep(tm);
+    const alarm = L.make(2, 3 * 60 * MIN, "dentist", "at", t0 + 3 * 60 * MIN, t0, 60);
+    alarm.finishedAt = alarm.endAt;
+    keep(alarm);
+    eq(h.records.length, 3, "snooze and alarm: still in the journal");
+    eq(H.favourites(h), [{ name: "pasta", count: 1, ms: 12 * MIN }], "snooze and alarm: the favourite keeps the typed duration");
+    eq(H.parse(H.serialize(h), NOW).records.map(r => r.kind || ""), ["", "at", "snooze"], "the mark survives the file");
+    L.restart(tm, t0 + 20 * MIN);
+    eq(tm.snoozed, undefined, "a restart is a new start");
+})();
+
 // Review round 1: unknown clock, range, control characters, count, order
 const base = H.add(H.empty(), "a", t(2026, 10, 9, 8), t(2026, 10, 9, 9), NOW);
 eq(H.add(base, "b", t(2026, 10, 9, 10), t(2026, 10, 9, 11)).records.length, 2, "add without now keeps history");

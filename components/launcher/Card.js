@@ -22,8 +22,10 @@ function overrun(t, now) {
 function clock(t, now) {
     if (!t)
         return "";
+    // Floored, as the panel shows a negative remaining time (formatClock
+    // rounds a positive time up, which would put the card a second ahead)
     if (t.state === "ringing")
-        return "+" + TP.formatClock(overrun(t, now));
+        return "+" + TP.formatClock(Math.floor(overrun(t, now) / 1000) * 1000);
     return TP.formatClock(Timers.remainingOf(t, now));
 }
 

@@ -15,6 +15,7 @@ eq(C.clock(run(1, 754000), T0), "12:34", "countdown");
 eq(C.clock(paused(1, 61000), T0), "1:01", "paused: frozen time left");
 eq(C.clock(ring(1, 42000), T0), "+0:42", "ringing: time since it rang");
 eq(C.clock(ring(1, 42000), T0 + 18000), "+1:00", "the overrun grows");
+eq(C.clock(ring(1, 42000), T0 + 500), "+0:42", "half a second later: same second as the panel");
 eq(C.overrun(run(1, 5000), T0), 0, "no overrun before it rings");
 eq(C.title(run(1, 754000, 900000, "Pâtes"), T0), "Pâtes — 12:34", "collapsed title");
 eq(C.title(null, T0), "", "no timer, no title");

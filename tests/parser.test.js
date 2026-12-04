@@ -195,6 +195,16 @@ checkAt("tomorrow at 8", AFTER_MIDNIGHT, 2026, 8, 26, 8, 0);                  //
 checkAt("at 8", AFTER_MIDNIGHT, 2026, 8, 25, 8, 0);
 checkAt("midnight", AFTER_MIDNIGHT, 2026, 8, 26, 0, 0);
 checkAt("tonight at 9", AFTER_MIDNIGHT, 2026, 8, 25, 21, 0);
+// The small hours of a night word stay small: the coming night, not the afternoon
+checkAt("tonight at 1", NOW, 2026, 8, 25, 1, 0);
+checkAt("ce soir à 2h30", NOW, 2026, 8, 25, 2, 30);
+checkAt("tonight at 11", NOW, 2026, 8, 24, 23, 0);
+checkAt("this evening at 5", AFTER_MIDNIGHT, 2026, 8, 25, 17, 0);
+// A time in a DST gap today (Europe/Paris, March 29 2026, 02:00 -> 03:00):
+// tomorrow keeps the asked hour. Checked only where the local zone has that gap
+// (TZ=Europe/Paris gjs tests/parser.test.js).
+if (new Date(2026, 2, 29, 2, 30).getHours() === 3)
+    checkAt("at 2:30", new Date(2026, 2, 29, 10, 0, 0, 0).getTime(), 2026, 2, 30, 2, 30);
 const MONTH_END = new Date(2026, 8, 30, 22, 0, 0, 0).getTime();
 checkAt("tomorrow at 8", MONTH_END, 2026, 9, 1, 8, 0);                        // month rollover
 checkAt("at 7", MONTH_END, 2026, 9, 1, 7, 0);

@@ -282,12 +282,14 @@ function unitMs(u, g) {
     return 1000;
 }
 
+// Built from date parts, so the day moves before the hour is set: on a day
+// whose h:m falls in a DST gap, the next day keeps h:m, not the shifted hour.
 function nextOccurrence(h, m, now) {
     var d = new Date(now);
-    d.setHours(h, m, 0, 0);
-    if (d.getTime() <= now + 1000)
-        d.setDate(d.getDate() + 1);
-    return d.getTime();
+    var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime();
+    if (at <= now + 1000)
+        at = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, h, m).getTime();
+    return at;
 }
 
 // Replaces a consumed range with \0: nothing can read it again,
@@ -338,7 +340,8 @@ function clockOfMatch(m, rest, dayInfo, g) {
             return null;
         if (hh >= 1 && hh <= 12)
             hh = (hh % 12) + (g.pm.test(m[8].replace(/\s+/g, " ")) ? 12 : 0);
-    } else if (dayInfo && dayInfo.pm && hh >= 1 && hh <= 11) {
+    } else if (dayInfo && dayInfo.pm && hh >= (dayInfo.night ? 5 : 1) && hh <= 11) {
+        // « tonight at 2 » is the coming night's 2:00, not 14:00
         hh += 12;
     } else if (dayInfo && dayInfo.night && hh === 12) {
         hh = 0;
@@ -647,7 +650,8 @@ function results(r) {
     var label = cleanLabel(r.original, r.work, r.g);
     if (r.context)
         label = label.replace(r.g.connector, "");
-    label = label.substring(0, MAX_LABEL).trim();
+    // Cut without splitting a surrogate pair (math letters, CJK Ext B... survive stripEmoji)
+    label = Timers.stripEmoji(label, MAX_LABEL);
 
     if (r.target)
         return withHint([{ kind: "at", at: r.target, ms: r.target - r.now, label: label }], "");

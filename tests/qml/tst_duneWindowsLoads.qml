@@ -16,6 +16,7 @@ ShellRoot {
         const c = Qt.createComponent(Qt.resolvedUrl("components/alert/DuneWindows.qml"));
         const errors = c.status === Component.Ready ? [] : c.errorString().split("\n").filter(l => l.trim() && !l.includes("No PanelWindow backend loaded"));
         console.warn(errors.length ? "FAIL DuneWindows does not compile: " + errors.join(" | ") : "qml PASS");
-        Qt.exit(errors.length ? 1 : 0);
+        // Later: Quickshell connects its exit handler after onCompleted
+        Qt.callLater(() => Qt.exit(errors.length ? 1 : 0));
     }
 }

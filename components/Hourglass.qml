@@ -88,6 +88,7 @@ Item {
         progress: root.progress
         dim: root.dim
         vol: root.vol
+        animate: root.animate
     }
 
     GotPalette {

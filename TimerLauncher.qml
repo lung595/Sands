@@ -37,7 +37,7 @@ Item {
     property bool holdOrder: false
     // The order of the last answer, kept so the cards do not move for nothing
     property var _order: []
-    // Pins.pins() of the history, read when the timers change, not per query
+    // Pins.pins() of the history, read when the history changes, not per query
     property var _favourites: []
     property bool _warnedNoDaemon: false
 
@@ -55,8 +55,10 @@ Item {
         const d = daemon;
         // Only a DMS with live sections calls this: from now on the daemon may
         // ask it to refresh the row
-        if (d && !d.liveSections)
+        if (d && !d.liveSections) {
             d.liveSections = true;
+            favouritesReload.restart();
+        }
         if (!d) {
             // The section cannot show anything without the timer service: said once
             if (!_warnedNoDaemon) {
@@ -88,7 +90,8 @@ Item {
 
     function _reloadFavourites() {
         const d = daemon;
-        if (!d || !d.historyFavourites || !_flag("launcherSectionFavourites"))
+        // Without live sections nothing ever reads the favourites
+        if (!d || !d.liveSections || !d.historyFavourites || !_flag("launcherSectionFavourites"))
             return;
         d.historyFavourites(list => {
             const next = Pins.pins(list);
@@ -99,12 +102,12 @@ Item {
         });
     }
 
-    // A ring adds to the history: the favourites are read again after a change
-    // of the timers (an action or a ring, never the clock)
+    // Only a ring or an erase changes the history: the favourites are read
+    // again then, not on every action on a timer
     Connections {
         target: root.daemon
         ignoreUnknownSignals: true
-        function onTimersChanged() {
+        function onHistoryChanged() {
             favouritesReload.restart();
         }
         // The "Stopped · Undo" card comes and goes with the undo window
@@ -235,7 +238,9 @@ Item {
             comment: comment,
             action: "start:" + JSON.stringify({
                 ms: r.ms,
-                label: Preview.title(r.label),
+                // As typed: History groups exact names (Timers.savedName);
+                // the screen adds the capital (Timers.displayLabel)
+                label: r.label,
                 kind: r.kind,
                 at: r.at || 0,
                 count: r.count || 1

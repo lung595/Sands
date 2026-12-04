@@ -237,7 +237,8 @@ function build(o) {
         items.push(_moreItem(hiddenLive.length, byId[hiddenLive[0].id]));
     else if (hiddenStopped.length > 0)
         items.push(_stoppedItem(byId[hiddenStopped[0].id], stoppedAt[hiddenStopped[0].id]));
-    for (const f of favs.slice(0, favouriteSlots(timers.length)))
+    // Every card already shown takes a slot, "Stopped · Undo" ones included
+    for (const f of favs.slice(0, favouriteSlots(items.length)))
         items.push(_favouriteItem(f));
     return { "items": items, "order": ord };
 }

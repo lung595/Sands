@@ -85,6 +85,8 @@ Item {
     // again for each one. A timer that ended too long ago (see settle) is
     // not in it.
     signal rang(var ids)
+    // The history file changed (a ring was kept, or it was erased)
+    signal historyChanged
     // Opens/closes the panel on the active screen (keyboard shortcut, IPC).
     signal panelRequested(string screenName)
 
@@ -136,6 +138,8 @@ Item {
         return alarm.ringLimitMs();
     }
 
+    // Ids of the rings the alarm sound plays for (_announce), read by _commit
+    property var _soundIds: []
     function silence() {
         alarm.silence();
     }
@@ -165,8 +169,9 @@ Item {
         timers = list;
         now = Date.now();
         store.saveTimers(list, _nextId);
-        // Nothing left that should be heard (stopped, or only muted rings)
-        if (!Lifecycle.audible(list))
+        // Nothing left that should be heard (stopped, or only muted rings);
+        // only the timers that started the sound count, not an older Done one
+        if (!Lifecycle.audible(list, _soundIds))
             silence();
         notifier.sync(list);
         _schedule();
@@ -221,6 +226,11 @@ Item {
     property int lastStarted: 0
     property var lastRefusal: null
     function startMany(ms, label, kind, at, count, remember) {
+        // An alarm's `ms` was computed when the query was typed: measure it
+        // again, so a time that has passed since is refused, not started
+        // with a negative total
+        if (kind === "at" && at)
+            ms = at - Date.now();
         ms = Math.round(ms);
         lastStarted = 0;
         if (!(ms >= 1000) || ms > TP.MAX_MS) {
@@ -448,15 +458,18 @@ Item {
         const fresh = fired.filter(f => !f.stale).map(f => f.id).concat(again);
         const rung = timers.filter(t => fresh.indexOf(t.id) >= 0 && t.state === "ringing");
         // A muted timer rings without sound
-        if (Lifecycle.audible(rung))
+        if (Lifecycle.audible(rung)) {
+            _soundIds = (alarm.active ? _soundIds : []).concat(rung.filter(t => !t.muted).map(t => t.id));
             alarm.startRinging();
+        }
         fired.forEach(f => _keep(f.timer));
         fired.filter(f => f.stale).forEach(f => {
             if (setting("notify", true))
                 notifier.tell(Notifications.staleCommand(displayLabel(f.timer), f.timer.finishedAt, use24h()));
         });
         if (rung.length > 0)
-            rang(Lifecycle.sortTimers(rung).map(t => t.id));
+            // Latest last (sortTimers puts the latest ring first)
+            rang(Lifecycle.sortTimers(rung).reverse().map(t => t.id));
         // After `rang`, so the alert has opened: the sand's sheet in the Island has
         // the same buttons, and a notification would take the Island from it
         if (!ringAlert.inIsland)
@@ -467,7 +480,8 @@ Item {
     // one never reaches this. Written once, at the ring, never while it runs.
     function _keep(t) {
         // The name as typed, not the on-screen capital: History groups exact names
-        history.append(History.fromTimer(Timers.savedName(t), t.finishedAt, t.total));
+        history.append(History.fromTimer(Timers.savedName(t), t.finishedAt, t.total, t.snoozed ? "snooze" : (t.kind === "at" ? "at" : "")));
+        historyChanged();
     }
 
     // Read side for the views, computed on demand only (one file read each):
@@ -485,6 +499,7 @@ Item {
     // Empties the history (the settings "erase" action)
     function eraseHistory() {
         history.erase();
+        historyChanged();
     }
 
     function _notify(t) {

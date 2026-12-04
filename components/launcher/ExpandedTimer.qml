@@ -34,6 +34,9 @@ Item {
     readonly property real remaining: (daemon && timer) ? daemon.remainingOf(timer, now) : 0
     readonly property color accent: tstate === "ringing" ? Theme.error : (daemon && timer ? daemon.colorFor(timer) : Theme.primary)
     readonly property var others: daemon && timer ? (daemon.sorted || []).filter(t => t.id !== timer.id) : []
+    // Text key: only changes when the set of ids changes, so the minis (each a
+    // full hourglass) are not recreated on every action on any timer
+    readonly property string othersKey: others.map(t => t.id).join(",")
     readonly property bool renaming: nameField.visible
     readonly property alias glass: bigGlass
     readonly property alias nameInput: nameField
@@ -485,7 +488,7 @@ Item {
             spacing: Theme.spacingXS
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: root.others.map(t => t.id)
+            model: root.othersKey === "" ? [] : root.othersKey.split(",").map(Number)
             delegate: OtherMini {
                 required property int modelData
                 daemon: root.daemon

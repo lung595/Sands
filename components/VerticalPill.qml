@@ -9,6 +9,7 @@ Column {
     property var daemon: null
     property real barThickness: 40
     property var barConfig: null
+    property bool asleep: false
 
     readonly property var t: daemon?.primary ?? null
     readonly property string st: t ? t.state : "idle"
@@ -25,6 +26,8 @@ Column {
         ProgressRing {
             anchors.fill: parent
             progress: vpill.daemon ? vpill.daemon.progressOf(vpill.t) : 0
+            animated: !vpill.asleep
+            minJump: vpill.t && vpill.t.total > 0 ? Math.max(0.004, 1500 / vpill.t.total) : 0.004
             thickness: Math.max(2, Math.round(width * 0.14))
             color: vpill.st === "ringing" ? Theme.error : (vpill.st === "paused" ? Theme.withAlpha(Theme.widgetTextColor, 0.5) : (vpill.daemon && vpill.t ? vpill.daemon.colorFor(vpill.t) : Theme.primary))
             trackColor: Theme.withAlpha(Theme.widgetTextColor, 0.16)

@@ -75,7 +75,7 @@ function langOf(work, key) {
 
 // A name as typed, cleaned: no emoji, no small words or punctuation at the ends
 function cleanName(text) {
-    return TP.cleanLabel(text, TP.normalize(text)).substring(0, TP.MAX_LABEL).trim();
+    return Timers.stripEmoji(TP.cleanLabel(text, TP.normalize(text)), TP.MAX_LABEL);
 }
 
 function intent(kind, lang) {
@@ -125,8 +125,12 @@ function readAdjust(original, work, offset, lang, now) {
         amountAt = offset + m[0].length;
     }
     var sign = m[m.length - 1] === "-" ? -1 : 1;
-    var read = TP.parse(original.substring(amountAt), now, { keyword: true })[0];
-    if (!read || read.kind !== "duration" || (name && read.label))
+    // The first duration: « 14h » or « 14h30 » also reads as a clock time,
+    // and TP.parse puts that reading first
+    var read = TP.parse(original.substring(amountAt), now, { keyword: true }).filter(function (x) {
+        return x.kind === "duration";
+    })[0];
+    if (!read || (name && read.label))
         return null;
     var it = intent("adjust", lang);
     it.delta = sign * read.ms;
@@ -236,7 +240,8 @@ function previewCommand(it, target, now, options) {
         return null;
     options = options || {};
     var lang = Strings.langOf(options.lang || it.lang || "en");
-    var name = target.label || Strings.tr(target.kind === "at" ? "name.alarm" : "name.timer", lang);
+    // The on-screen name (« Pâtes »), as the card the command acts on shows it
+    var name = target.label ? Timers.displayLabel(target) : Strings.tr(target.kind === "at" ? "name.alarm" : "name.timer", lang);
     // %1 the timer, then the amount, the new end and the new name
     var tr = function (key, a, b, c) {
         return Strings.tr("command." + key, lang, name, a, b, c);
@@ -250,8 +255,10 @@ function previewCommand(it, target, now, options) {
         // ringing timer show exactly as Enter will do them
         var copy = JSON.parse(JSON.stringify(target));
         out.changed = Lifecycle.adjust(copy, now, it.delta, options.maxMs || TP.MAX_MS);
-        out.at = copy.state === "running" ? copy.endAt : now + copy.remaining;
-        out.text = tr("adjust", (it.delta < 0 ? "−" : "+") + TP.formatHuman(Math.abs(it.delta)), clock(out.at));
+        // A paused timer has no end: its new time left instead
+        out.at = copy.state === "running" ? copy.endAt : 0;
+        var amount = (it.delta < 0 ? "−" : "+") + TP.formatHuman(Math.abs(it.delta));
+        out.text = out.at ? tr("adjust", amount, clock(out.at)) : tr("adjustPaused", amount, TP.formatHuman(copy.remaining));
     } else if (it.kind === "pause") {
         out.text = tr("pause");
     } else if (it.kind === "resume") {

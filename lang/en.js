@@ -58,7 +58,8 @@ var NOON = ["noon"];
 var MIDNIGHT = ["midnight"];
 var PERIOD_AM = ["am", "a\\.m\\.", "in\\s+the\\s+morning"];
 var PERIOD_PM = ["pm", "p\\.m\\.", "in\\s+the\\s+(?:evening|afternoon)"];
-// shift: days added; pm: 1–11 read as afternoon or evening; night: 12 is midnight
+// shift: days added; pm: 1–11 read as afternoon or evening; night: 12 is
+// midnight and 1–4 stay small hours of the night
 var DAY_WORDS = {
     "tomorrow": { shift: 1 },
     "tonight": { shift: 0, pm: true, night: true },

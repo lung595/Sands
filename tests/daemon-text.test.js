@@ -79,6 +79,10 @@ eq(JSON.parse(R.notRinging()), { snoozed: false, reason: "nothing is ringing" },
 
 // A timer that ended during sleep, long ago: a plain note, no button, no wait
 const nightEnd = new Date(2026, 10, 20, 2, 14).getTime();
-eq(N.staleCommand("Pasta", nightEnd, true), ["notify-send", "-a", "Sands", "-i", "alarm-symbolic", "Pasta finished at 02:14"], "stale note, 24 h, waits for nothing");
+eq(N.staleCommand("Pasta", nightEnd, true), ["notify-send", "-a", "Sands", "-i", "alarm-symbolic", "--", "Pasta finished at 02:14"], "stale note, 24 h, waits for nothing");
+eq(N.staleCommand("pâtes", nightEnd, true, "fr").slice(-1), ["pâtes terminé à 02:14"], "stale note, French");
+// A label starting with "-" stays a summary: "--" ends notify-send's options first
+eq(N.showCommand("-x", "b").slice(-3), ["--", "-x - done", "b"], "a dash label is not an option, ring note");
+eq(N.staleCommand("-x", nightEnd, true).slice(-2), ["--", "-x finished at 02:14"], "a dash label is not an option, stale note");
 
 done();

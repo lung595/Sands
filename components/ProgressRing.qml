@@ -9,15 +9,20 @@ Item {
     property real thickness: 2
     property color color: "white"
     property color trackColor: "transparent"
+    // Off while nobody sees the ring (locked session, screens off).
+    property bool animated: true
+    // Smallest step that animates. Callers pass 1.5 clock steps of their timer
+    // (1500 / total), so the plain 1 s tick of a short timer is applied as is.
+    property real minJump: 0.004
 
     implicitWidth: 16
     implicitHeight: 16
 
     property real _shown: progress
-    // Only real jumps are animated (+1 min, short timers): an
-    // invisible step (< 0.4%) is applied as is, without repainting 20 frames.
+    // Only real jumps are animated (+1 min, restart): an invisible step
+    // (< minJump) is applied as is, without repainting 20 frames.
     Behavior on _shown {
-        enabled: Math.abs(root.progress - root._shown) > 0.004
+        enabled: root.animated && Math.abs(root.progress - root._shown) > root.minJump
         NumberAnimation {
             duration: 320
             easing.type: Easing.OutCubic
