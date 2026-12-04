@@ -62,58 +62,67 @@ Item {
         return height - (heights[i] * (1 - f) + heights[j] * f) * height * reach;
     }
 
-    // The sand: outline, faces, speckle and the wind's ridge. Sized to the
-    // bottom of the scene the dune may reach (a wind front stands a little
-    // over the posed crest), since the sky above it never changes
-    ShaderEffect {
-        id: sand
-        y: parent.height - height
-        width: parent.width
-        height: Math.min(parent.height, Math.ceil(parent.height * scene.reach * 1.15) + 4)
+    // The sand: outline, faces and speckle, then the wind's ridge over the
+    // loose grains as the Canvas stroked it, both from the same shader. Sized
+    // to the bottom of the scene the dune may reach (a wind front stands a
+    // little over the posed crest), since the sky above it never changes
+    Repeater {
+        model: 2
+        ShaderEffect {
+            required property int index
+            visible: index === 0 || scene.ridge > 0
+            z: index * 2
+            y: parent.height - height
+            width: parent.width
+            height: Math.min(parent.height, Math.ceil(parent.height * scene.reach * 1.15) + 4)
 
-        readonly property var _h: scene.duneState.heights
-        function _four(k) {
-            return Qt.vector4d(_h[k] || 0, _h[k + 1] || 0, _h[k + 2] || 0, _h[k + 3] || 0);
+            readonly property var _h: scene.duneState.heights
+            function _four(k) {
+                return Qt.vector4d(_h[k] || 0, _h[k + 1] || 0, _h[k + 2] || 0, _h[k + 3] || 0);
+            }
+            readonly property point origin: Qt.point(x, y)
+            readonly property point area: Qt.point(width, height)
+            readonly property point sceneSize: Qt.point(parent.width, parent.height)
+            readonly property real reach: scene.reach
+            readonly property vector4d cap: Qt.vector4d(scene.capLeft, scene.capRight, scene.capTop, 4)
+            readonly property vector4d h0: _four(0)
+            readonly property vector4d h1: _four(4)
+            readonly property vector4d h2: _four(8)
+            readonly property vector4d h3: _four(12)
+            readonly property vector4d h4: _four(16)
+            readonly property vector4d h5: _four(20)
+            readonly property color base: scene._color(scene._pal.base)
+            readonly property color lit: scene._color(scene._pal.lit)
+            readonly property color dark: scene._color(scene._pal.dark)
+            readonly property vector4d lim: Qt.vector4d(scene._pal.free.lit, scene._pal.free.dark, scene._pal.capped.lit, scene._pal.capped.dark)
+            readonly property point seedOff: {
+                const r = Motion.rng(scene.seed);
+                return Qt.point(Math.floor(r() * 1000), Math.floor(r() * 1000));
+            }
+            readonly property real cell: scene.speckCell
+            readonly property real ridge: index === 1 ? scene.ridge : 0
+            readonly property real body: index === 0 ? 1 : 0
+            readonly property real crest: scene.duneState.crest * parent.width
+            fragmentShader: Qt.resolvedUrl("shaders/dune_sand.frag.qsb")
         }
-        readonly property point origin: Qt.point(x, y)
-        readonly property point area: Qt.point(width, height)
-        readonly property point sceneSize: Qt.point(parent.width, parent.height)
-        readonly property real reach: scene.reach
-        readonly property vector4d cap: Qt.vector4d(scene.capLeft, scene.capRight, scene.capTop, 4)
-        readonly property vector4d h0: _four(0)
-        readonly property vector4d h1: _four(4)
-        readonly property vector4d h2: _four(8)
-        readonly property vector4d h3: _four(12)
-        readonly property vector4d h4: _four(16)
-        readonly property vector4d h5: _four(20)
-        readonly property color base: scene._color(scene._pal.base)
-        readonly property color lit: scene._color(scene._pal.lit)
-        readonly property color dark: scene._color(scene._pal.dark)
-        readonly property vector4d lim: Qt.vector4d(scene._pal.free.lit, scene._pal.free.dark, scene._pal.capped.lit, scene._pal.capped.dark)
-        readonly property point seedOff: {
-            const r = Motion.rng(scene.seed);
-            return Qt.point(Math.floor(r() * 1000), Math.floor(r() * 1000));
-        }
-        readonly property real cell: scene.speckCell
-        readonly property real ridge: scene.ridge
-        readonly property real crest: scene.duneState.crest * parent.width
-        fragmentShader: Qt.resolvedUrl("shaders/dune_sand.frag.qsb")
     }
 
     // The thread falls from the top edge while the heap grows under it
     Rectangle {
         readonly property real t: scene.duneState.step / Motion.STEP_HZ
         visible: scene.thread && !scene.duneState.done && t < 1.5
+        z: 1
         x: Math.round(scene.width / 2) - 1
         width: 2
         height: Math.max(0, Math.min(scene._surface(scene.duneState.heights, 0.5), scene.height * Math.min(1, t / 0.4)))
-        color: sand.base
+        color: scene._color(scene._pal.base)
     }
 
     // Loose grains: y is a share of the band height above the floor. Clipped
     // to the scene, as the wind blows some of them past its edge
     Item {
         anchors.fill: parent
+        z: 1
         clip: true
         Repeater {
             model: Motion.GRAINS.grains

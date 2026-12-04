@@ -17,13 +17,12 @@ Item {
         name: "Pasta"
     }
 
-    // A new picture is asked for each time the scene gets a new state: the
-    // sand of Last grains and Wind dune is a shader fed from it, Flat wave a
-    // Canvas that repaints on it
+    // Flat wave is a Canvas: each paint it makes. Last grains and Wind dune
+    // are a shader, checked through its uniforms instead (shaderUniforms)
     SignalSpy {
         id: painted
-        target: band.scene
-        signalName: "duneStateChanged"
+        target: band.scene && band.drawn === "wave" ? band.scene : null
+        signalName: "painted"
     }
 
     TestCase {
@@ -33,6 +32,12 @@ Item {
         // File of the scene on screen, read from the Loader the band holds
         function sceneFile() {
             return band.scene ? band.scene.parent.source : "";
+        }
+
+        // Every value the sand shaders of the scene are fed, as one string
+        function shaderUniforms() {
+            const names = ["origin", "area", "sceneSize", "reach", "cap", "h0", "h1", "h2", "h3", "h4", "h5", "base", "lit", "dark", "lim", "seedOff", "cell", "ridge", "body", "crest", "visible"];
+            return band.scene.children.filter(c => c.fragmentShader !== undefined).map(c => names.map(n => String(c[n])).join(" ")).join("\n");
         }
 
         function init() {
@@ -102,7 +107,14 @@ Item {
             compare(band.duneState.steps, Math.round(row.ms * 30 / 1000));
             verify(band.animating, "timer runs");
             tryVerify(() => band.legendVisible, 2000, "legend shows during the run");
-            tryVerify(() => painted.count > 0, 1000, "the scene paints while it runs");
+            const shader = row.tag !== "wave";
+            if (shader) {
+                compare(band.scene.children.filter(c => c.fragmentShader !== undefined).length, 2, "sand and ridge shaders");
+                const first = shaderUniforms();
+                tryVerify(() => shaderUniforms() !== first, 1000, "the shader is fed new heights while it runs");
+            } else {
+                tryVerify(() => painted.count > 0, 1000, "the scene paints while it runs");
+            }
             tryVerify(() => !band.animating, row.ms + 1500, "timer stops on the last step");
             verify(band.duneState.done, "posed at the end");
             verify(band.legendVisible, "legend stays");
@@ -111,10 +123,14 @@ Item {
             // Nothing asks for a new picture once the run has ended
             wait(200);
             painted.clear();
-            const state = band.duneState;
+            const state = band.duneState, uniforms = shader ? shaderUniforms() : "";
             wait(400);
-            compare(painted.count, 0, "no repaint after the stop");
+            verify(!band.animating, "clock stays stopped");
             verify(band.duneState === state, "no new state after the stop");
+            if (shader)
+                compare(shaderUniforms(), uniforms, "shader uniforms unchanged after the stop");
+            else
+                compare(painted.count, 0, "no repaint after the stop");
             band.shown = false;
             tryVerify(() => !band.sceneLoaded, 1000, "unloaded once dismissed");
             verify(!band.animating);

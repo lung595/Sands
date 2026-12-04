@@ -32,6 +32,7 @@ layout(std140, binding = 0) uniform buf {
     float cell;    // side of a speckle cell, px: one grain per cell
     float ridge;   // opacity of the wind's lit ridge, 0 for none
     float crest;   // the ridge runs from the left edge to this x, px
+    float body;    // 1 to draw the sand, 0 for the ridge alone (drawn over the loose grains)
 } ubuf;
 
 const int N = 24;
@@ -120,8 +121,11 @@ vec4 over(vec4 acc, vec3 c, float a) {
 
 // Depth rows of the faces, as shares of the way from the skin to the floor:
 // the sand is tinted from the shade at the top of its row, so the strata
-// follow the skin
-const float ROWS[8] = float[8](0.0, 0.03, 0.08, 0.15, 0.25, 0.4, 0.6, 0.82);
+// follow the skin. A function, not a const array: GLSL ES 1.00 has no array
+// constructors
+float row(int b) {
+    return b == 1 ? 0.03 : b == 2 ? 0.08 : b == 3 ? 0.15 : b == 4 ? 0.25 : b == 5 ? 0.4 : b == 6 ? 0.6 : 0.82;
+}
 
 void main() {
     vec2 pc = ubuf.origin + qt_TexCoord0 * ubuf.area;
@@ -131,13 +135,13 @@ void main() {
 
     // Inside the outline, with a one-pixel soft edge across the slope
     vec2 o = outline(pc.x);
-    float a = clamp((pc.y - o.x) / sqrt(1.0 + o.y * o.y) + 0.5, 0.0, 1.0);
+    float a = ubuf.body * clamp((pc.y - o.x) / sqrt(1.0 + o.y * o.y) + 0.5, 0.0, 1.0);
     if (a > 0.0) {
         // Faces: the row this pixel is in, shaded continuously along x
         float top = surface(sx), span = H - top, ry = top;
         for (int b = 1; b < 8; b++)
-            if (pc.y >= top + span * ROWS[b])
-                ry = top + span * ROWS[b];
+            if (pc.y >= top + span * row(b))
+                ry = top + span * row(b);
         vec3 c = tone(shade(sx, ry, 0.0), inBand(ip));
 
         // Speckle: one grain of 2 to 4 px per cell, at a seeded place in it,

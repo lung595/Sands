@@ -14,6 +14,6 @@ GrainsScene {
 
     // A 1 px lit edge along the windward slope, up to the crest, once the
     // dune has its final shape (from 1.5 s). It stays out of the caption band.
-    // Drawn by the sand's shader; this only sets how strong it is.
+    // Drawn by the sand shader, over the loose grains; this only sets how strong it is.
     ridge: duneState.done ? 1 : Motion.smooth((duneState.step / Motion.STEP_HZ - 1.5) / 0.4)
 }
