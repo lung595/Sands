@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import qs.Common
 import qs.Widgets
 import "PourChambers.js" as Chambers
@@ -73,12 +74,72 @@ Item {
         height: Math.max(0, Math.min(face.scene.sheet.open + (face.scene.sheet.slim - face.scene.sheet.open) * fold, face.liveHeight))
     }
 
-    // The sheet under the name and the actions, the glass chamber in it and
-    // the sand behind the glass, shaded on the GPU (shaders/pour_chamber.frag)
-    // from the numbers below. They follow the scene's clock, so nothing is
-    // drawn again once it has stopped.
-    ShaderEffect {
+    // The sand on a layer of its own, blurred and cut to the glass, under the
+    // sheet. The sand and the glass's mask are shaded on the GPU like the
+    // sheet (shaders/pour_chamber.frag, from the sheet's numbers), `pad`
+    // larger than the sheet all round, so the blur finds sand past the walls.
+    Item {
+        id: behind
         anchors.fill: view
+        anchors.margins: -pad
+        readonly property real pad: 12
+
+        ShaderEffect {
+            id: sandLayer
+            anchors.fill: parent
+            visible: false
+            readonly property real mode: 1
+            readonly property real pad: behind.pad
+            readonly property point area: Qt.point(width, height)
+            readonly property real hasGlass: sheet.hasGlass
+            readonly property vector4d box: sheet.box
+            readonly property real px: sheet.px
+            readonly property real lh: sheet.lh
+            readonly property real kc: sheet.kc
+            readonly property real wc: sheet.wc
+            readonly property real specks: sheet.specks
+            readonly property color sand0: sheet.sand0
+            readonly property color sand1: sheet.sand1
+            readonly property color sand2: sheet.sand2
+            readonly property color sand3: sheet.sand3
+            fragmentShader: sheet.fragmentShader
+        }
+        ShaderEffect {
+            id: glassMask
+            anchors.fill: parent
+            visible: false
+            // Without a layer of its own the MultiEffect finds an empty mask and shows no sand
+            layer.enabled: true
+            readonly property real mode: 2
+            readonly property real pad: behind.pad
+            readonly property point area: Qt.point(width, height)
+            readonly property real hasGlass: sheet.hasGlass
+            readonly property vector4d glass: sheet.glass
+            readonly property real rr: sheet.rr
+            readonly property real px: sheet.px
+            fragmentShader: sheet.fragmentShader
+        }
+        MultiEffect {
+            anchors.fill: parent
+            source: sandLayer
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blurMax: 16
+            blur: Chambers.BLUR / 16
+            maskEnabled: true
+            maskSource: glassMask
+        }
+    }
+
+    // The sheet under the name and the actions and the glass chamber in it,
+    // shaded on the GPU (shaders/pour_chamber.frag) from the numbers below.
+    // They follow the scene's clock, so nothing is drawn again once it has
+    // stopped.
+    ShaderEffect {
+        id: sheet
+        anchors.fill: view
+        readonly property real mode: 0
+        readonly property real pad: 0
         readonly property var b: face.chamberBox()
         readonly property var lv: b ? Chambers.live(face.scene, b) : null
         readonly property var gl: b ? Chambers.glass(b) : null
@@ -109,7 +170,6 @@ Item {
         readonly property real wc: lv ? lv.wc : 1
         // The specks were drawn for a chamber 628 px wide: fewer in a narrower one
         readonly property real specks: lv ? Math.round(110 * lv.wide) : 1
-        readonly property real blur: Chambers.BLUR
         readonly property color sand0: face.scene._rgba[0]
         readonly property color sand1: face.scene._rgba[1]
         readonly property color sand2: face.scene._rgba[2]

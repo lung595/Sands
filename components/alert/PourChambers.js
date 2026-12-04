@@ -11,7 +11,8 @@
 // comes from the scene's clock alone, so the frame is still once the sand
 // has settled.
 
-// How far the sand is blurred behind the glass, in px
+// How far the sand is blurred behind the glass: PourFace's MultiEffect blur,
+// in sixteenths of its blurMax of 16
 var BLUR = 4;
 
 // What moves the chamber now: the sand's height `lh` and its crater over the
