@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import "DuneMotion.js" as Motion
@@ -8,8 +9,11 @@ import "SandTint.js" as Tint
 // eight round grains that hop off the crest at the overshoot and the fine sand
 // thrown at each thud. The body (rise, overshoot, three beats, lean) comes from
 // the state DuneMotion gives for the current step. Flat tints only, no gloss.
-// One paint per state handed by the band, so nothing is drawn once it stops.
-Canvas {
+// The ridge, its rim, line and specks are a shader (shaders/wave_body.*) fed
+// the 24 column heights of the step, so a step only changes a few numbers and
+// nothing is rasterized on the CPU; the loose grains are plain rectangles
+// placed from the same state. Once the band's timer stops, nothing changes.
+Item {
     id: scene
 
     // State of the current step (DuneMotion.stateAt)
@@ -28,7 +32,7 @@ Canvas {
     property real capRight: 0
     property real capTop: height
 
-    // Tints from Theme roles, as CSS strings
+    // Tints from Theme roles, as colours for the shader and the grains
     readonly property var _pal: {
         const rgb = c => ({
                     r: c.r,
@@ -36,39 +40,23 @@ Canvas {
                     b: c.b
                 });
         const c = Tint.cel(rgb(Theme.primary), rgb(Theme.onPrimary), rgb(Theme.surfaceText));
+        const q = v => Qt.rgba(v.r, v.g, v.b, 1);
         return {
-            base: Tint.css(c.base),
-            rim: Tint.css(c.rim),
-            line: Tint.css(c.line),
-            speck: Tint.css(c.speck)
+            base: q(c.base),
+            rim: q(c.rim),
+            line: q(c.line),
+            speck: q(c.speck)
         };
     }
 
-    property var _parts: null
-    property string _partsKey: ""
-    // Outline of the current paint: x and y in px, x rising
-    property var _px: []
-    property var _py: []
-
-    onDuneStateChanged: requestPaint()
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    on_PalChanged: requestPaint()
-
-    // Seeded specks, round grains and slides, made again only when the size or
-    // the seed changes. Lengths are shares of the width or of the wave height.
-    function _seeded() {
-        const key = width + "x" + height + ":" + seed;
-        if (key === _partsKey && _parts)
-            return _parts;
-        const r = Motion.rng(seed), speck = [], round = [], slide = [], c = duneState.crest;
-        for (let i = 0; i < speckCount; i++)
-            speck.push({
-                x: r(),
-                d: r() * r() * 0.36,
-                size: r() < 0.7 ? 2 : 3,
-                lit: r() < 0.55
-            });
+    // Seeded round grains and slides, made again only when the size or the
+    // seed changes. Lengths are shares of the width or of the wave height.
+    readonly property var _parts: {
+        const r = Motion.rng(seed), round = [], slide = [], c = Motion.CREST.wave;
+        // The specks are the shader's now; their draws are skipped so the
+        // round grains keep the places they had
+        for (let i = 0; i < speckCount * 5; i++)
+            r();
         for (let i = 0; i < roundCount; i++) {
             const g = {
                 x: c - 0.24 + 0.5 * (i + r()) / roundCount,
@@ -93,17 +81,15 @@ Canvas {
                 dist: 0.1 + r() * 0.14,
                 d: 0.4 + r() * 0.3
             });
-        _parts = {
-            speck,
+        return {
             round,
             slide
         };
-        _partsKey = key;
-        return _parts;
     }
 
     // Height (share of the reach) at share u of the width: a smooth curve
     // through the column centres, flat past the first and the last one
+    // (shaders/wave_body.* draw the same curve, keep them in step)
     function _heightAt(heights, u) {
         const n = heights.length, p = Math.max(0, Math.min(n - 1, u * n - 0.5));
         const i = Math.floor(p), f = p - i, at = k => heights[Math.max(0, Math.min(n - 1, k))];
@@ -111,119 +97,130 @@ Canvas {
         return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
     }
 
-    // The outline of this step: every point is pushed toward the crest side
-    // by its own height times the lean (one shear step)
-    function _outline(s) {
-        const hd = height * reach, count = Math.max(24, Math.ceil(width / 6)), xs = [], ys = [];
-        for (let k = 0; k <= count; k++) {
-            const u = -0.2 + 1.4 * k / count, h = _heightAt(s.heights, u) * hd;
-            xs.push(u * width + s.lean * h);
-            ys.push(height - h);
-        }
-        _px = xs;
-        _py = ys;
+    // Surface y at x px. Every point of the outline is pushed toward the crest
+    // side by its own height times the lean (one shear step); a few
+    // fixed-point steps undo it, the shear being small next to the width
+    function _surface(s, x) {
+        const hd = height * reach;
+        let u = x / width;
+        for (let k = 0; k < 3; k++)
+            u = (x - s.lean * _heightAt(s.heights, u) * hd) / width;
+        return height - _heightAt(s.heights, u) * hd;
     }
 
-    // Surface y at x px, read from the outline of this step
-    function _surface(x) {
-        const xs = _px, ys = _py;
-        let lo = 0, hi = xs.length - 1;
-        if (x <= xs[0])
-            return ys[0];
-        if (x >= xs[hi])
-            return ys[hi];
-        while (hi - lo > 1) {
-            const mid = (lo + hi) >> 1;
-            if (xs[mid] <= x)
-                lo = mid;
-            else
-                hi = mid;
-        }
-        return ys[lo] + (ys[hi] - ys[lo]) * (x - xs[lo]) / Math.max(0.001, xs[hi] - xs[lo]);
-    }
-
-    function _trace(ctx, dy, from, to) {
-        for (let k = 0; k < _px.length; k++) {
-            if (_px[k] < from || _px[k] > to)
-                continue;
-            ctx.lineTo(_px[k], _py[k] + dy);
-        }
-    }
-
-    onPaint: {
-        const ctx = getContext("2d");
-        ctx.clearRect(0, 0, width, height);
-        const s = duneState, pal = _pal, parts = _seeded(), hd = height * reach;
-        const t = s.step / Motion.STEP_HZ, wide = 1 / (1 - Math.min(0.5, s.squash));
-        _outline(s);
-
-        // The flat shape
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(_px[0], height);
-        _trace(ctx, 0, -Infinity, Infinity);
-        ctx.lineTo(_px[_px.length - 1], height);
-        ctx.closePath();
-        ctx.fillStyle = pal.base;
-        ctx.fill();
-        ctx.clip();
-
-        // Rim: the inner half of a stroke clipped to the wave, 3 px at rest and
-        // thicker while the wave is squashed; the base line 1 px under it on the
-        // long slope only
-        ctx.beginPath();
-        _trace(ctx, 0, -Infinity, Infinity);
-        ctx.strokeStyle = pal.rim;
-        ctx.lineWidth = 6 * wide;
-        ctx.stroke();
-        ctx.beginPath();
-        _trace(ctx, 3 * wide + 0.5, -Infinity, (s.crest - 0.2) * width);
-        ctx.strokeStyle = pal.line;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Specks ride the surface and stay out of the caption band
-        for (const q of parts.speck) {
-            const x = Math.round(q.x * width), y = Math.round(_surface(x) + 6 + q.d * hd * wide);
-            if (y + q.size > height || (y + q.size > capTop - 6 && x + q.size > capLeft - 6 && x < capRight + 6))
-                continue;
-            ctx.fillStyle = q.lit ? pal.speck : pal.line;
-            ctx.fillRect(x, y, q.size, q.size);
-        }
-        ctx.restore();
-
+    // Where the loose grains are this step: squares (fine sand thrown off the
+    // crest, gone when it lands, and the slides) and the round grains
+    readonly property var _bits: {
+        const s = duneState, parts = _parts, hd = height * reach, t = s.step / Motion.STEP_HZ, sq = [], round = [];
         if (!s.done) {
-            // Fine sand thrown off the crest, gone when it lands
-            ctx.fillStyle = pal.base;
             for (let k = 0; k < s.grains.length; k++) {
                 const g = s.grains[k], x = g.x * width, size = 2 + k % 2;
-                ctx.fillRect(Math.round(x), Math.round(_surface(x) - size - g.y * hd), size, size);
+                sq.push({
+                    x: Math.round(x),
+                    y: Math.round(_surface(s, x) - size - g.y * hd),
+                    size
+                });
             }
             for (const q of parts.slide) {
                 const v = (t - q.t) / q.d;
                 if (v < 0 || v > 1)
                     continue;
                 const x = (q.x + q.dist * v * (2 - v)) * width;
-                ctx.fillRect(Math.round(x), Math.round(_surface(x) - 2), 3, 3);
+                sq.push({
+                    x: Math.round(x),
+                    y: Math.round(_surface(s, x) - 2),
+                    size: 3
+                });
             }
         }
-
-        // Round grains: a flat disc and a flat dot of the rim tint
         for (const q of parts.round) {
             if (!s.done && t < q.at)
                 continue;
             const v = s.done ? 1 : Motion.clamp((t - q.at) / q.d);
             const v2 = q.roll === 0 ? 0 : s.done ? 1 : Motion.clamp((t - q.at - q.d) / 0.7);
             const x = q.x * width + (q.dx * v + q.roll * v2 * v2) * hd;
-            const y = _surface(x) - q.r + 1 - q.hop * hd * 4 * v * (1 - v) - 0.08 * hd * Math.abs(Math.sin(2 * Math.PI * v2)) * (1 - v2);
-            ctx.beginPath();
-            ctx.arc(x, y, q.r, 0, 2 * Math.PI);
-            ctx.fillStyle = pal.base;
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(x - q.r * 0.3, y - q.r * 0.3, q.r * 0.45, 0, 2 * Math.PI);
-            ctx.fillStyle = pal.rim;
-            ctx.fill();
+            round.push({
+                x,
+                y: _surface(s, x) - q.r + 1 - q.hop * hd * 4 * v * (1 - v) - 0.08 * hd * Math.abs(Math.sin(2 * Math.PI * v2)) * (1 - v2),
+                r: q.r
+            });
+        }
+        return {
+            sq,
+            round
+        };
+    }
+
+    ShaderEffect {
+        anchors.fill: parent
+        clip: true
+        readonly property point area: Qt.point(width, height)
+        readonly property real reach: scene.reach
+        readonly property real lean: scene.duneState.lean
+        readonly property real wide: 1 / (1 - Math.min(0.5, scene.duneState.squash))
+        readonly property real lineEnd: (scene.duneState.crest - 0.2) * width
+        readonly property real speckN: scene.speckCount
+        // Small, so the sine hash keeps its precision
+        readonly property real seed: scene.seed % 997
+        readonly property vector4d cap: Qt.vector4d(scene.capLeft, scene.capRight, scene.capTop, 0)
+        readonly property var _h: scene.duneState.heights
+        readonly property vector4d h0: Qt.vector4d(_h[0], _h[1], _h[2], _h[3])
+        readonly property vector4d h1: Qt.vector4d(_h[4], _h[5], _h[6], _h[7])
+        readonly property vector4d h2: Qt.vector4d(_h[8], _h[9], _h[10], _h[11])
+        readonly property vector4d h3: Qt.vector4d(_h[12], _h[13], _h[14], _h[15])
+        readonly property vector4d h4: Qt.vector4d(_h[16], _h[17], _h[18], _h[19])
+        readonly property vector4d h5: Qt.vector4d(_h[20], _h[21], _h[22], _h[23])
+        readonly property color base: scene._pal.base
+        readonly property color rim: scene._pal.rim
+        readonly property color line: scene._pal.line
+        readonly property color speck: scene._pal.speck
+        // One column a point of the outline, about every 6 px as the canvas traced it
+        mesh: GridMesh {
+            resolution: Qt.size(Math.max(24, Math.ceil(scene.width / 6)), 1)
+        }
+        vertexShader: Qt.resolvedUrl("shaders/wave_body.vert.qsb")
+        fragmentShader: Qt.resolvedUrl("shaders/wave_body.frag.qsb")
+    }
+
+    // Fine sand and slides: up to 33 puffs (DuneMotion.PUFFS) and 7 slides at once
+    Repeater {
+        model: 40
+        Rectangle {
+            required property int index
+            readonly property var g: scene._bits.sq[index] ?? null
+            visible: g !== null
+            x: g ? g.x : 0
+            y: g ? g.y : 0
+            width: g ? g.size : 0
+            height: width
+            color: scene._pal.base
+        }
+    }
+
+    // Round grains: a flat disc and a flat dot of the rim tint
+    Repeater {
+        model: scene.roundCount
+        Rectangle {
+            required property int index
+            readonly property var g: scene._bits.round[index] ?? null
+            visible: g !== null
+            x: g ? g.x - g.r : 0
+            y: g ? g.y - g.r : 0
+            width: g ? 2 * g.r : 0
+            height: width
+            radius: width / 2
+            antialiasing: true
+            color: scene._pal.base
+
+            Rectangle {
+                x: parent.width / 2 - parent.width * 0.375
+                y: x
+                width: parent.width * 0.45
+                height: width
+                radius: width / 2
+                antialiasing: true
+                color: scene._pal.rim
+            }
         }
     }
 }
