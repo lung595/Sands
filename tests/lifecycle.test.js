@@ -16,6 +16,9 @@ const order = L.sortTimers([
     { id: 4, state: "ringing", finishedAt: 100 }
 ]).map(t => t.id);
 eq(order, [4, 3, 2, 1], "ringing, soonest running, later running, paused");
+// A long label is cut without splitting an astral character (U+1D400)
+eq(L.make(1, 1000, "a".repeat(59) + "\u{1D400}", "duration", 0, 0, 60).label, "a".repeat(59), "make: no half surrogate pair");
+eq(L.sortTimers([{ id: 1, state: "ringing", finishedAt: 100 }, { id: 2, state: "ringing", finishedAt: 900 }]).map(t => t.id), [2, 1], "the latest ring first, before an older Done timer");
 const input = [run(1, 5), run(2, 1)];
 L.sortTimers(input);
 eq(input.map(t => t.id), [1, 2], "sorting does not change the given list");
@@ -107,6 +110,8 @@ eq(L.pruneRemoved([{ timer: {}, at: 0 }, { timer: {}, at: 4000 }], 5000).length,
 eq(L.audible([{ state: "ringing", muted: true }, run(2, 9)]), false, "a muted ring is silent");
 eq(L.audible([{ state: "ringing", muted: true }, { state: "ringing" }]), true, "one audible ring is enough");
 eq(L.audible([{ state: "paused" }]), false, "no ring, no sound");
+eq(L.audible([{ id: 1, state: "ringing" }, { id: 2, state: "ringing" }], [2]), true, "the ring that sounds is still there");
+eq(L.audible([{ id: 1, state: "ringing" }], [2]), false, "an older Done timer does not keep another one's sound");
 
 // Restart
 t = { state: "ringing", kind: "at", total: 500, endAt: 1, finishedAt: 1, remaining: 0 };

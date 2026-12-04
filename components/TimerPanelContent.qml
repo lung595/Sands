@@ -181,8 +181,9 @@ Column {
         use24h: pop.use24h
     }
 
+    // Both act on pop.t: hidden while no timer is shown
     AdjustChips {
-        visible: !pop.journalOpen
+        visible: !pop.journalOpen && !!pop.t
         anchors.horizontalCenter: parent.horizontalCenter
         daemon: pop.d
         timer: pop.t
@@ -191,7 +192,7 @@ Column {
     }
 
     PanelControls {
-        visible: !pop.journalOpen
+        visible: !pop.journalOpen && !!pop.t
         width: parent.width
         daemon: pop.d
         timer: pop.t
@@ -209,10 +210,11 @@ Column {
         covered: pop.journalOpen
     }
 
-    // Built only while there are other timers.
+    // Built only while there are other timers and the panel is open: DMS keeps
+    // a closed popout loaded, and the rows' rings would keep animating.
     Loader {
         width: parent.width
-        active: pop.others.length > 0 && !pop.journalOpen
+        active: pop.others.length > 0 && !pop.journalOpen && pop.shown
         visible: active
         sourceComponent: OtherTimers {
             daemon: pop.d

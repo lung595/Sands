@@ -39,6 +39,9 @@ Item {
             fakeDaemon.calls = [];
             chips.timerState = "running";
             chips.remaining = 40000;
+            // The Row lays out again at the next polish: wait for it, or the
+            // previous test's layout (−1 hidden, +1 at x = 0) takes the click
+            waitForRendering(chips);
         }
 
         function test_minusUntilTheFloor() {

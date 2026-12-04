@@ -17,17 +17,18 @@ function body(t, use24h, lang) {
 
 // notify-send waits for the user's choice and prints the notification id,
 // then the action chosen ("stop" or "snooze"; the ids never change, only
-// the button words)
+// the button words). "--" ends the options: the title starts with the
+// user's label, and a label such as "-x" would otherwise be read as one.
 function showCommand(label, bodyText, lang) {
     return ["notify-send", "-a", "Sands", "-i", "alarm-symbolic", "-u", "critical", "-p",
             "-A", "stop=" + Strings.tr("notify.stop", lang), "-A", "snooze=" + Strings.tr("notify.snooze", lang, Snooze.DEFAULT_MINUTES),
-            Strings.tr("notify.title", lang, Plain.plain(label)), bodyText];
+            "--", Strings.tr("notify.title", lang, Plain.plain(label)), bodyText];
 }
 
 // A timer that ended long ago, while the machine slept or the shell was off:
 // a plain note, no buttons, nobody waits for an answer ("Pasta finished at 02:14")
-function staleCommand(label, finishedAt, use24h) {
-    return ["notify-send", "-a", "Sands", "-i", "alarm-symbolic", Plain.plain(label) + " finished at " + TP.formatTimeOfDay(finishedAt, use24h)];
+function staleCommand(label, finishedAt, use24h, lang) {
+    return ["notify-send", "-a", "Sands", "-i", "alarm-symbolic", "--", Strings.tr("notify.stale", lang, Plain.plain(label), TP.formatTimeOfDay(finishedAt, use24h))];
 }
 
 function closeCommand(notifId) {

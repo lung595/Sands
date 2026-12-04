@@ -21,19 +21,24 @@ var FLOOR_MS = 10000;
 // How long a stopped timer can be brought back (the "Stopped · Undo" card)
 var UNDO_MS = 5000;
 
-// Display order: ringing first, then the soonest to finish, then paused ones
+// Display order: ringing first (the latest to ring first: an older Done
+// timer, still ringing by design, must not take `primary` from the one that
+// sounds now), then the soonest to finish, then paused ones
 function sortTimers(timers) {
     const rank = t => t.state === "ringing" ? 0 : (t.state === "running" ? 1 : 2);
-    const key = t => t.state === "running" ? t.endAt : (t.state === "paused" ? t.remaining : t.finishedAt);
+    const key = t => t.state === "running" ? t.endAt : (t.state === "paused" ? t.remaining : -t.finishedAt);
     return timers.slice().sort((a, b) => rank(a) - rank(b) || key(a) - key(b));
 }
 
 // A new running timer. `at` is the wanted end for kind "at".
 function make(id, ms, label, kind, at, t0, maxLabel) {
     const endAt = kind === "at" && at ? at : t0 + ms;
+    const name = String(label || "");
+    // Never cut a surrogate pair in two (as Timers.stripEmoji)
+    const cut = name.length > maxLabel && /[\ud800-\udbff]/.test(name.charAt(maxLabel - 1)) ? maxLabel - 1 : maxLabel;
     return {
         id: id,
-        label: String(label || "").substring(0, maxLabel).trim(),
+        label: name.substring(0, cut).trim(),
         kind: kind === "at" ? "at" : "duration",
         total: endAt - t0,
         endAt: endAt,
@@ -70,6 +75,8 @@ function adjust(t, now, deltaMs, maxMs) {
         t.total = deltaMs;
         t.finishedAt = 0;
         t.kind = "duration";
+        // Its next ring is no new start of `deltaMs` (History favourites)
+        t.snoozed = true;
         return true;
     }
     const rem = t.state === "running" ? t.endAt - now : t.remaining;
@@ -143,9 +150,11 @@ function putBack(timers, removed, id, now, maxTimers) {
 }
 
 // True when a ringing timer that is not muted is in the list: the alarm
-// sound has a reason to play
-function audible(timers) {
-    return timers.some(t => t.state === "ringing" && !t.muted);
+// sound has a reason to play. With `ids`, only those timers count (the ones
+// that started the sound): an older Done timer, still "ringing" by design,
+// must not keep the sound of a newer one going once that one is stopped.
+function audible(timers, ids) {
+    return timers.some(t => t.state === "ringing" && !t.muted && (!ids || ids.indexOf(t.id) >= 0));
 }
 
 // Starts the timer again for its full duration (an alarm "at" a time
@@ -158,6 +167,7 @@ function restart(t, now) {
     t.remaining = dur;
     t.state = "running";
     t.finishedAt = 0;
+    delete t.snoozed;
 }
 
 // The list at `now`: running timers whose end passed are ringing. Always a

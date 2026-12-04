@@ -16,7 +16,7 @@ Item {
     signal stopRequested(int timerId)
     signal snoozeRequested(int timerId)
 
-    // timer id → { proc, notifId }
+    // timer id → { proc, notifId, closing }
     property var _notifiers: ({})
 
     function has(timerId) {
@@ -53,6 +53,12 @@ Item {
             if (t && t.state === "ringing")
                 continue;
             const n = _notifiers[key];
+            // Shown, but its id is not printed yet: keep the entry, the id
+            // line closes it when it comes (onExited drops the entry)
+            if (n.notifId === 0 && n.proc.running) {
+                n.closing = true;
+                continue;
+            }
             if (n.notifId > 0)
                 Quickshell.execDetached(Notifications.closeCommand(n.notifId));
             else if (!n.proc.running)
@@ -77,8 +83,11 @@ Item {
                         return;
                     if (r.id !== undefined) {
                         const n = notifier._notifiers[proc.timerId];
-                        if (n)
+                        if (n) {
                             n.notifId = r.id;
+                            if (n.closing)
+                                Quickshell.execDetached(Notifications.closeCommand(r.id));
+                        }
                     } else if (r.action === "stop") {
                         notifier.stopRequested(proc.timerId);
                     } else {

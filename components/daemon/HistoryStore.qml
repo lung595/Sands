@@ -114,7 +114,7 @@ QtObject {
                 const now = Date.now();
                 let h = History.parse(text, now);
                 for (const e of step.batch)
-                    h = History.add(h, e.name, e.start, e.end, now);
+                    h = History.add(h, e.name, e.start, e.end, now, e.kind);
                 _steps.unshift({
                     kind: "write",
                     text: History.serialize(h)

@@ -11,6 +11,7 @@ TimerWidget.qml	unqualified	Unqualified access	root
 TimerWidget.qml	unqualified	Unqualified access	root
 TimerWidget.qml	unqualified	Unqualified access	root
 TimerWidget.qml	unqualified	Unqualified access	root
+TimerWidget.qml	unqualified	Unqualified access	root
 components/FrostDust.qml	unqualified	Unqualified access	root
 components/FrostDust.qml	unqualified	Unqualified access	root
 components/FrostDust.qml	unqualified	Unqualified access	root

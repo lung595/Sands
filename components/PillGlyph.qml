@@ -15,6 +15,7 @@ Item {
     property real fxMs: 0
     property bool beating: false
     property bool bellShaking: false
+    property bool asleep: false
 
     width: Math.round(textSize * 1.2)
     height: width
@@ -26,6 +27,8 @@ Item {
         anchors.fill: parent
         visible: glyph.timerState === "running"
         progress: glyph.daemon ? glyph.daemon.progressOf(glyph.target) : 0
+        animated: !glyph.asleep
+        minJump: glyph.target && glyph.target.total > 0 ? Math.max(0.004, 1500 / glyph.target.total) : 0.004
         thickness: Math.max(2.5, Math.round(width * 0.2))
         color: glyph.accent
         trackColor: Theme.withAlpha(Theme.widgetTextColor, 0.2)

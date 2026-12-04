@@ -5,6 +5,7 @@
 imports.searchPath.unshift(imports.gi.GLib.path_get_dirname(imports.system.programPath));
 const { load, eq, done } = imports.harness;
 const C = load("Commands.js");
+const TP_LABEL = text => load("TimeParser.js").parse(text, NOW)[0].label;
 
 const MIN = 60000, S = 1000;
 // Local 18:42:00 on a fixed day, so « ends 18:47 » is stable in any timezone
@@ -30,6 +31,12 @@ cmd("thé = infusion", it("rename", { name: "thé", newName: "infusion" }));
 
 // More ways to say them
 cmd("minuteur +1h30", it("adjust", { delta: 90 * MIN }));
+// A long name is cut without splitting an astral character (U+1D400)
+eq(C.cleanName("a".repeat(59) + "\u{1D400}\u{1D400}"), "a".repeat(59), "cleanName: no half surrogate pair");
+eq(TP_LABEL("12 min " + "a".repeat(59) + "\u{1D400}\u{1D400}"), "a".repeat(59), "parse: no half surrogate pair");
+// An amount that also reads as a clock time is still an amount
+cmd("timer +14h", it("adjust", { delta: 14 * 60 * MIN }));
+cmd("timer +14h30", it("adjust", { delta: 870 * MIN }));
 cmd("+30s", it("adjust", { delta: 30 * S }));
 cmd("-2 pâtes", it("adjust", { delta: -2 * MIN, name: "pâtes" }));
 cmd("pâtes +5", it("adjust", { delta: 5 * MIN, name: "pâtes" }));
@@ -129,6 +136,12 @@ eq(show("timer -10 pâtes", null, { lang: "fr" }), "−10 min à Pâtes (finit �
 eq(show("timer +5", null, { lang: "en" }), "+5 min to Alarm (ends 18:47)", "ringing alarm restarts");
 eq(show("timer +5", null, { lang: "fr" }), "+5 min à Alarme (finit à 18:47)", "ringing alarm restarts, French");
 eq(show("pause pâtes"), "Pause Pâtes", "pause");
+// The name as the screen shows it, capital included
+eq(show("pause pâtes", [Object.assign({}, pasta, { label: "pâtes" })]), "Pause Pâtes", "a name typed in lower case");
+// A paused timer has no end: its new time left
+eq(show("timer +5 bread", null, { lang: "en" }), "+5 min to Bread (25 min left)", "adjust a paused timer");
+eq(show("timer +5 bread", null, { lang: "fr" }), "+5 min à Bread (reste 25 min)", "adjust a paused timer, French");
+eq(C.previewCommand(C.parseCommand("timer +5 bread"), bread, NOW, {}).at, 0, "a paused timer: no end");
 eq(show("reprendre"), "Reprendre Bread (finit à 19:02)", "resume");
 eq(show("resume bread"), "Resume Bread (ends 19:02)", "resume, English");
 eq(show("snooze 10", null, { lang: "fr" }), "Snooze Alarme 10 min (sonne à 18:52)", "snooze");

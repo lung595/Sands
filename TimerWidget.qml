@@ -34,6 +34,9 @@ PluginComponent {
     Connections {
         target: root.daemon
         function onPanelRequested(screenName) {
+            // No timer, no panel: syncVisibility closes it when the last one goes
+            if (!root.hasTimers)
+                return;
             if (!screenName || (root.parentScreen && root.parentScreen.name === screenName))
                 root.triggerPopout();
         }
@@ -73,6 +76,7 @@ PluginComponent {
     verticalBarPill: Component {
         VerticalPill {
             daemon: root.daemon
+            asleep: root.asleep
             barThickness: root.barThickness
             barConfig: root.barConfig
         }

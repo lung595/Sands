@@ -54,6 +54,9 @@ eq(S.favouriteSlots(3), 1, "3 timers: 1 favourite");
 eq([S.favouriteSlots(4), S.favouriteSlots(9)], [0, 0], "4 or more: none");
 eq(kinds(build({ favourites: favs3 })), ["favourite", "favourite", "favourite"], "no timer: 3 favourites");
 eq(kinds(build({ timers: many(2), favourites: favs3 })), ["timer", "timer", "favourite", "favourite"], "2 timers: 2 favourites");
+// A "Stopped · Undo" card takes a slot: the row never exceeds 4 cards
+const undoRow = build({ timers: many(2), favourites: favs3, prev: [{ id: 1, state: "running" }, { id: 2, state: "running" }, { id: 9, state: "running" }], removed: [{ timer: run(9, 9000), at: 1000 }], now: 2000 });
+eq(kinds(undoRow), ["timer", "timer", "stopped", "favourite"], "2 timers and a stopped one: 1 favourite");
 eq(ids(build({ timers: [run(1, 5000, "Pasta")], favourites: favs3 })), ["timer:1", "favourite:Tea", "favourite:Oven", "favourite:Eggs"], "a favourite already running is not offered");
 eq(ids(build({ timers: [run(1, 5000, "pasta")], favourites: favs3 })).includes("favourite:Pasta"), false, "the running match ignores case");
 

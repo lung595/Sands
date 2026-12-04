@@ -38,6 +38,7 @@ Rectangle {
         height: 22
         thickness: 3
         progress: root.daemon ? root.daemon.progressOf(root.tm) : 0
+        minJump: root.tm && root.tm.total > 0 ? Math.max(0.004, 1500 / root.tm.total) : 0.004
         color: root.lst === "ringing" ? Theme.error : (root.lst === "paused" ? Theme.surfaceVariantText : (root.daemon && root.tm ? root.daemon.colorFor(root.tm) : Theme.primary))
         trackColor: Theme.surfaceContainerHighest
     }

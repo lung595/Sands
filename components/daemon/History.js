@@ -44,7 +44,11 @@ function cleanRecord(r) {
         return null;
     if (r.start < 0 || r.end > MAX_DATE || r.end <= r.start || r.end - r.start > MAX_SPAN)
         return null;
-    return { name: name, start: Math.floor(r.start), end: Math.floor(r.end) };
+    const c = { name: name, start: Math.floor(r.start), end: Math.floor(r.end) };
+    // Not a start of that duration (see fromTimer): kept so favourites skip it
+    if (r.kind === "snooze" || r.kind === "at")
+        c.kind = r.kind;
+    return c;
 }
 
 // A `now` outside the Date range counts as unknown
@@ -94,8 +98,8 @@ function serialize(history) {
 }
 
 // `history` plus a finished timer (ignored if invalid), pruned at `now`
-function add(history, name, start, end, now) {
-    let c = cleanRecord({ name: name, start: start, end: end });
+function add(history, name, start, end, now, kind) {
+    let c = cleanRecord({ name: name, start: start, end: end, kind: kind });
     // A timer just finished cannot end in the future (when the clock is known)
     if (c && knownClock(now) && c.end > now + FUTURE_SLACK)
         c = null;
@@ -168,6 +172,9 @@ function favourites(history, count) {
     const counts = new Map();
     const lastMs = new Map();
     for (const r of history.records) {
+        // A snooze or an alarm "at" a time is no start of a duration
+        if (r.kind)
+            continue;
         counts.set(r.name, (counts.get(r.name) || 0) + 1);
         lastMs.set(r.name, r.end - r.start);
     }
@@ -178,9 +185,14 @@ function favourites(history, count) {
 }
 
 // The record kept for a timer that rang: `label` is the displayed name,
-// `total` its duration in ms and `finishedAt` the end time (epoch ms)
-function fromTimer(label, finishedAt, total) {
-    return { name: label, start: finishedAt - total, end: finishedAt };
+// `total` its duration in ms and `finishedAt` the end time (epoch ms).
+// `kind` "snooze" (the run after a snooze, its total the snooze length) or
+// "at" (an alarm: its span is no duration) marks a record the favourites skip.
+function fromTimer(label, finishedAt, total, kind) {
+    const r = { name: label, start: finishedAt - total, end: finishedAt };
+    if (kind)
+        r.kind = kind;
+    return r;
 }
 
 // [{ name, ms }] for the local week holding `now` (a Date), longest first

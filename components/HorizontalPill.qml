@@ -109,6 +109,7 @@ Item {
             fxMs: clock.fxMs
             beating: pill.beating
             bellShaking: pill.bellShaking
+            asleep: pill.asleep
         }
 
         PillNameLabel {

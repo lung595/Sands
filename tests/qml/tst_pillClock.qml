@@ -47,6 +47,7 @@ ShellRoot {
         clock.timerState = "ringing";
         check(clock.fxMs === 0, "the ringing limit counts from the ring, not from the beat");
         console.warn(failed ? "FAIL" : "qml PASS");
-        Qt.exit(failed ? 1 : 0);
+        // Later: Quickshell connects its exit handler after onCompleted
+        Qt.callLater(() => Qt.exit(failed ? 1 : 0));
     }
 }

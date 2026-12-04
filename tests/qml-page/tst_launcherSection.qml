@@ -24,6 +24,7 @@ Item {
         property bool liveSections: false
         property var removed: []
         property var stops: []
+        // `history` gives the fake the historyChanged of the daemon, for free
         function historyFavourites(done) {
             reads++;
             done(history);
@@ -166,7 +167,8 @@ Item {
                     ms: 240000
                 }
             ];
-            // The favourites are read once the daemon is there, not per query
+            // The favourites are read once DMS asks for the row, not per query
+            launcher.getSectionItems("");
             tryCompare(fakeDaemon, "reads", 1, 2000);
             const items = launcher.getSectionItems("");
             compare(items.map(i => i.kind), ["favourite", "favourite"]);
@@ -189,11 +191,20 @@ Item {
                     ms: 600000
                 }
             ];
-            tryCompare(fakeDaemon, "reads", 1, 2000);
-            compare(fakeDaemon.liveSections, false);
+            wait(700);
+            compare(fakeDaemon.reads, 0, "row never asked for: the history is not read");
             compare(refreshSpy.count, 0, "row never asked for: no refresh");
-            compare(launcher.getSectionItems("").length, 1);
+            launcher.getSectionItems("");
             compare(fakeDaemon.liveSections, true, "DMS asked for the row");
+            tryCompare(fakeDaemon, "reads", 1, 2000);
+            compare(refreshSpy.count, 1, "the favourites came: one refresh");
+            compare(refreshSpy.signalArguments[0][0], "smartTimer");
+            compare(launcher.getSectionItems("").length, 1);
+            // A change of the timers alone does not read the history again
+            fakeDaemon.timers = [root.run(1, 9000)];
+            wait(700);
+            compare(fakeDaemon.reads, 1, "an action reads nothing");
+            fakeDaemon.timers = [];
             fakeDaemon.history = fakeDaemon.history.concat([
                 {
                     name: "Tea",
@@ -201,10 +212,9 @@ Item {
                     ms: 240000
                 }
             ]);
-            fakeDaemon.timersChanged();
+            fakeDaemon.historyChanged();
             tryCompare(fakeDaemon, "reads", 2, 2000);
-            compare(refreshSpy.count, 1, "now one refresh");
-            compare(refreshSpy.signalArguments[0][0], "smartTimer");
+            compare(refreshSpy.count, 2, "new favourites: one more refresh");
         }
 
         function test_stopFromTheRow() {

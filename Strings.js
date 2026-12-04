@@ -31,6 +31,7 @@ var TABLE = {
 
         // Commands.js: %1 the timer, %2 the amount, %3 the new end, %4 the new name
         "command.adjust": "%2 to %1 (ends %3)",
+        "command.adjustPaused": "%2 to %1 (%3 left)",
         "command.pause": "Pause %1",
         "command.resume": "Resume %1 (ends %3)",
         "command.snooze": "Snooze %1 %2 (rings %3)",
@@ -60,6 +61,7 @@ var TABLE = {
         "notify.elapsed": "%1 elapsed",
         "notify.stop": "Stop",
         "notify.snooze": "+%1 min",
+        "notify.stale": "%1 finished at %2",
 
         // components/daemon/IpcReplies.js (%n ending in a link: the guide URL)
         "ipc.tooLong": "Not started: keep it under %1 characters, like \"12 min pasta\": %2#syntax",
@@ -92,6 +94,7 @@ var TABLE = {
         "hint.unknownWord": "Mot inconnu « %1 »",
 
         "command.adjust": "%2 à %1 (finit à %3)",
+        "command.adjustPaused": "%2 à %1 (reste %3)",
         "command.pause": "Pause %1",
         "command.resume": "Reprendre %1 (finit à %3)",
         "command.snooze": "Snooze %1 %2 (sonne à %3)",
@@ -117,6 +120,7 @@ var TABLE = {
         "notify.elapsed": "Temps écoulé : %1",
         "notify.stop": "Arrêter",
         "notify.snooze": "+%1 min",
+        "notify.stale": "%1 terminé à %2",
 
         "ipc.tooLong": "Pas démarré : moins de %1 caractères, comme « 12 min pâtes » : %2#syntax",
         "ipc.notUnderstood": "Pas démarré. Essayer « 12 min pâtes » : %1#syntax",
