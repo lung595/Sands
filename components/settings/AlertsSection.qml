@@ -158,6 +158,17 @@ Column {
         rightIcon: "square"
     }
 
+    // The sand's window under the windows (layer Bottom) or over them; the
+    // Island is the bar's and stays on top either way
+    SwitchRow {
+        settingKey: "pourBehindWindows"
+        // Same rule as the switch above, for the same reason
+        visible: kindSetting.value === "dune" && styleSetting.shown === DuneStyles.POURS && pourSetting.value === true
+        label: "Sand behind windows"
+        description: "The sand pours behind your windows instead of over them; the Island and its buttons stay on top. A maximized window hides most of it"
+        defaultValue: false
+    }
+
     // Every screen, the one in use when the timer ends, or one screen by name.
     // A saved screen that is unplugged stays listed; the alert then goes to all.
     ChoiceRow {

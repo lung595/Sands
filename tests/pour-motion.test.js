@@ -33,6 +33,7 @@ eq(heaps.every((v, i) => i === 0 || v >= heaps[i - 1] - 1e-9), true, "the heap o
 // The stop: the sand goes back up, the sheet closes, then done
 s = at(10.3, 10);
 eq([s.still, s.heap > 0 && s.heap < 1, s.closed], [false, true, 0], "just after the stop: moving again, heap shrinking, sheet still open");
+eq(at(9, 12).still, false, "a stop on its way keeps the clock running: it is not still before it");
 s = at(10 + M.EXIT_S + 0.01, 10);
 eq([s.heap, near(s.closed, 1), s.done], [0, true, true], "after the exit: no sand on the floor, sheet closed, done");
 eq(M.CLOSE_S < M.EXIT_S, true, "the sheet starts to close before the exit ends");

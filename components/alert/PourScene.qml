@@ -9,9 +9,9 @@ import "SandTint.js" as Tint
 // opens its own sheet (PourFace), the sand falls through its bottom edge and
 // heaps into the dune; Stop sends the sand back up. This item keeps the clock both share. Pure of windows, so the layer
 // host, the preview and the tests use the same item. Cost rules as for the
-// band: one plain Timer advances the clock (no QML animation loops), it stops
-// by itself once the sand has settled, and only a column under the Island and
-// a band at the bottom are ever repainted.
+// band: one clock steps once a frame and stops by itself once the sand has
+// settled (a 20 fps tick then keeps the dune breathing), and the sand is
+// drawn by shaders from a handful of numbers, never by JS.
 Item {
     id: scene
 
@@ -65,14 +65,13 @@ Item {
         _t0 = Date.now();
     }
 
-    // shortcut: 60 Hz whatever the display, raise it if the fall looks stepped on a fast screen
-    Timer {
+    // One step a frame, in time with the screen whatever its rate
+    FrameAnimation {
         id: clock
-        interval: 16
-        repeat: true
         running: !scene.st.still && !scene.st.done
         onTriggered: {
             scene.t = (Date.now() - scene._t0) / 1000;
+            scene.breath = scene.t;
             if (scene.st.done)
                 scene.finished();
         }
@@ -104,149 +103,78 @@ Item {
             b: c.b
         };
     }
-    // [deep shade, shade, base, light]: the flat tints of the Last grains dune
-    readonly property var sand: Tint.tints(_rgb(Theme.primary), _rgb(Theme.onPrimary), _rgb(Theme.surfaceText)).plain.map(Tint.css)
+    // [deep shade, shade, base, light]: the flat tints of the Last grains dune,
+    // pushed warm, as CSS for the sheet's canvases
+    readonly property var sand: Tint.tints(Tint.warm(_rgb(Theme.primary)), _rgb(Theme.onPrimary), _rgb(Theme.surfaceText)).plain.map(Tint.css)
 
-    function _grain(c, x, y, i) {
-        const d = 2.5 + M.rnd(i + 77) * 2.5;
-        c.fillStyle = sand[1 + i % 3];
-        c.fillRect(x - d / 2, y - d / 2, d, d);
+    // Breath of the idle life (ripples, glints, the ember of the glow): the
+    // scene's clock while the sand moves, then a slow tick of its own while it
+    // waits for Stop, so the shaders draw 20 frames a second at rest
+    property real breath: 0
+    Timer {
+        id: idle
+        interval: 50
+        repeat: true
+        running: scene.st.still
+        onTriggered: scene.breath = (Date.now() - scene._t0) / 1000
     }
+    readonly property bool breathing: idle.running
 
-    // A strip of sand through [x, y, width] points
-    function _ribbon(c, pts) {
-        if (pts.length < 2)
-            return;
-        c.beginPath();
-        c.moveTo(pts[0][0] - pts[0][2] / 2, pts[0][1]);
-        for (let i = 1; i < pts.length; i++)
-            c.lineTo(pts[i][0] - pts[i][2] / 2, pts[i][1]);
-        for (let i = pts.length - 1; i >= 0; i--)
-            c.lineTo(pts[i][0] + pts[i][2] / 2, pts[i][1]);
-        c.closePath();
-        c.fillStyle = sand[2];
-        c.fill();
+    // Everything below is drawn on the GPU from a few numbers a frame
+    // (shaders/): a column under the Island and a band at the bottom for the
+    // dune, the threads and the glow, and the loose grains over the whole
+    // scene, of which only the grains themselves are shaded
+    readonly property real bandH: 280
+    readonly property var _rgba: Tint.tints(Tint.warm(_rgb(Theme.primary)), _rgb(Theme.onPrimary), _rgb(Theme.surfaceText)).plain.map(c => Qt.rgba(c.r, c.g, c.b, 1))
+    readonly property color glow: Qt.rgba(1, 0.82, 0.55, 1)
+
+    component Field: ShaderEffect {
+        readonly property point origin: Qt.point(x, y)
+        readonly property point area: Qt.point(width, height)
+        readonly property real t: scene.t
+        readonly property real s: scene.st.s
+        readonly property real heap: scene.st.heap
+        readonly property real breath: scene.breath
+        readonly property real cx: scene.cx
+        readonly property real yF: scene.exitY
+        readonly property real sceneH: scene.height
+        readonly property real fall: scene.fall
+        readonly property color deep: scene._rgba[0]
+        readonly property color shade: scene._rgba[1]
+        readonly property color base: scene._rgba[2]
+        readonly property color light: scene._rgba[3]
+        readonly property color glow: scene.glow
+        fragmentShader: Qt.resolvedUrl("shaders/pour_field.frag.qsb")
     }
-
-    // Everything that moves between the sheet and the floor, in scene coordinates
-    function _paintSand(c) {
-        const s = st.s, from = st.from, u = st.heap;
-        const yF = exitY, yG = height - M.duneH(cx, u, 0, cx);
-
-        // The thread: wide at the edge, drawn thin by its own speed, breaking up at the end
-        if (t > from && s <= 0) {
-            let pts = [];
-            for (let y = yF; y <= yG + 4; y += 5) {
-                const tau = M.fallT(y - yF), e = t - tau, x = (e - from) / M.POUR_S;
-                if (x < 0 || x > 1 || (x > 0.86 && Math.sin(e * 75) < 0.2)) {
-                    _ribbon(c, pts);
-                    pts = [];
-                    continue;
-                }
-                const env = Math.min(1, x / 0.04) * Math.pow(1 - x, 0.4);
-                const w = Math.max(2.6, 15 * env * Math.sqrt(M.SPEED / (M.SPEED + M.GRAVITY * tau)) * (1 + 0.1 * Math.sin(e * 61)));
-                pts.push([cx + 1.8 * Math.sin(e * 21) * Math.min(1, tau * 4), y, w]);
-            }
-            _ribbon(c, pts);
-            for (let i = 0; i < 260; i++) {
-                const tau = t - from - M.rnd(i + 300) * M.POUR_S;
-                const y = yF + M.fallY(tau);
-                if (tau > 0 && y < yG)
-                    _grain(c, cx + (M.rnd(i + 500) - 0.5) * 80 * tau, y, i);
-            }
-            // Grains thrown up where the thread lands
-            for (let i = 0; i < 170; i++) {
-                const tau = t - from - fall - M.rnd(i + 900) * M.POUR_S * 0.94;
-                if (tau <= 0)
-                    continue;
-                const x = cx + (M.rnd(i + 1300) - 0.5) * 2 * (70 + 300 * M.rnd(i + 1700)) * tau;
-                const y = yG - (170 + 380 * M.rnd(i + 2100)) * tau + 1300 * tau * tau;
-                if (y < height - M.duneH(x, u, 0, cx) + 2)
-                    _grain(c, x, y, i);
-            }
-        }
-
-        // Stop: the sand goes back up
-        if (s > 0 && s < 1.2) {
-            const pts = [];
-            for (let y = yG; y >= yF; y -= 5) {
-                const tau = M.riseT(yG - y), x = (s - tau) / 0.6;
-                if (x >= 0 && x <= 1)
-                    pts.push([cx + 1.8 * Math.sin((s - tau) * 21), y, Math.max(2.6, 11 * (1 - 0.6 * x) * Math.sqrt(900 / (900 + 9000 * tau)) + 1.5)]);
-            }
-            _ribbon(c, pts);
-            for (let i = 0; i < 150; i++) {
-                const q = (s - M.rnd(i + 31) * 0.55) / 0.5;
-                if (q <= 0 || q >= 1)
-                    continue;
-                const x0 = cx + (M.rnd(i + 61) - 0.5) * 800, y0 = height - 20 - 70 * M.rnd(i + 91);
-                _grain(c, x0 + (cx - x0) * (1 - Math.pow(1 - q, 2.4)), y0 + (yF - y0) * q * q, i);
-            }
-        }
-    }
-
-    // The dune: a band at the bottom, repainted only while the heap changes
-    Canvas {
-        id: dune
-        y: parent.height - height
-        width: parent.width
-        height: 260
-        property real u: scene.st.heap
-        onUChanged: requestPaint()
-        onPaint: {
-            const c = getContext("2d");
-            c.reset();
-            if (u <= 0)
-                return;
-            for (let layer = 0; layer < 3; layer++) {
-                c.beginPath();
-                c.moveTo(0, height);
-                for (let x = 0; x <= width + 8; x += 8)
-                    c.lineTo(x, height - M.duneH(x, u, layer, scene.cx));
-                c.lineTo(width, height);
-                c.closePath();
-                c.fillStyle = scene.sand[2 - layer];
-                c.fill();
-            }
-            c.globalAlpha = 0.35;
-            for (let i = 0; i < 800; i++) {
-                const x = M.rnd(i) * width, h = M.duneH(x, u, 0, scene.cx);
-                if (h < 3)
-                    continue;
-                c.fillStyle = scene.sand[i % 3 === 0 ? 3 : 0];
-                c.fillRect(x, height - h * M.rnd(i + 2000) * 0.96, 2, 2);
-            }
-        }
-    }
-
-    // The falling sand: a narrow column under the Island, and a wider band
-    // near the floor for the grains the landing throws up
-    Canvas {
+    Field {
         x: scene.cx - width / 2
         width: 160
-        height: parent.height
-        property real tt: scene.t
-        onTtChanged: requestPaint()
-        onPaint: {
-            const c = getContext("2d");
-            c.reset();
-            c.translate(-x, -y);
-            scene._paintSand(c);
-        }
+        height: Math.max(0, parent.height - scene.bandH)
     }
-    Canvas {
-        x: scene.cx - width / 2
+    Field {
         y: parent.height - height
-        width: 1100
-        height: 420
-        // Nothing reaches it before the sand lands or after it has gone back up
-        property real tt: scene.st.heap > 0 ? scene.t : 0
-        onTtChanged: requestPaint()
-        onPaint: {
-            const c = getContext("2d");
-            c.reset();
-            c.translate(-x, -y);
-            scene._paintSand(c);
+        width: parent.width
+        height: scene.bandH
+    }
+    ShaderEffect {
+        anchors.fill: parent
+        readonly property real t: scene.t
+        readonly property real s: scene.st.s
+        readonly property real heap: scene.st.heap
+        readonly property real breath: scene.breath
+        readonly property real cx: scene.cx
+        readonly property real yF: scene.exitY
+        readonly property real sceneH: scene.height
+        readonly property real fall: scene.fall
+        readonly property color shade: scene._rgba[1]
+        readonly property color base: scene._rgba[2]
+        readonly property color light: scene._rgba[3]
+        readonly property color glow: scene.glow
+        // 4 columns a grain, 580 grains (pour_grains.vert)
+        mesh: GridMesh {
+            resolution: Qt.size(2320, 1)
         }
+        vertexShader: Qt.resolvedUrl("shaders/pour_grains.vert.qsb")
+        fragmentShader: Qt.resolvedUrl("shaders/pour_grains.frag.qsb")
     }
 }

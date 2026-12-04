@@ -189,6 +189,7 @@ Item {
             screenNames: root._screenNames
             island: name => root._island(name)
             sheetAlpha: Styles.sheetAlpha(root._read("pourOpacity", Styles.SHEET_DEFAULT))
+            sandBehind: root._read("pourBehindWindows", false) === true
             // "+1 min" on a ringing timer restarts it for that long; the ring ends and the sand goes back up
             onExtendRequested: minutes => {
                 if (alert.testing)

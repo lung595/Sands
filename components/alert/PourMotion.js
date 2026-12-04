@@ -80,7 +80,7 @@ function stateAt(t, stopAt, fall) {
         level: s > 0 ? 0.75 * smooth((s - 0.18) / 0.5) : 1 - poured((t - from) / POUR_S),
         resid: 15 * smooth((t - from) / 1.5) * (1 - smooth(s / 0.3)),
         heap: poured((t - from - fall) / POUR_S) * (1 - smooth(s / 0.62)),
-        still: s < 0 && t > from + POUR_S + fall + 1.6,
+        still: stopAt === Infinity && t > from + POUR_S + fall + 1.6,
         done: s > EXIT_S
     };
 }

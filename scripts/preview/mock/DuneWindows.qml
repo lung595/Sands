@@ -15,6 +15,7 @@ Item {
     property var screenNames: []
     property var island: null
     property real sheetAlpha: 0.95
+    property bool sandBehind: false
 
     signal finished
     signal stopRequested

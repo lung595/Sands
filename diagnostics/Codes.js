@@ -57,6 +57,7 @@ var SETTINGS = {
     "duneStyle": ["grains", "wind", "wave"],
     "pourFromIsland": "bool",
     "pourOpacity": "int",
+    "pourBehindWindows": "bool",
     "duneOverFullscreen": "bool",
     "alertWhen": ["muted", "always"],
     "ringDuration": "int",

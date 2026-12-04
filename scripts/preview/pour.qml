@@ -192,24 +192,34 @@ Window {
         onFinished: console.warn("finished")
     }
 
+    // Stop, the frame count and the picture on the wall clock since the ring:
+    // the scene's frame clock makes Qt's timers run fast offscreen, so their
+    // own intervals cannot be trusted here
+    property bool stopped: false
+    property bool counting: false
     Timer {
-        interval: Math.max(1, win.stopS * 1000)
-        running: win.rung && win.stopS >= 0
-        // On the dot, however late this timer fires
-        onTriggered: {
-            scene.dismiss();
-            scene._stopAt = win.stopS;
-        }
-    }
-    Timer {
-        interval: Math.max(1, win.grabS * 1000 - 1000)
-        running: win.rung
-        onTriggered: win.frames = 0
-    }
-    Timer {
-        interval: win.grabS * 1000
+        interval: 5
+        repeat: true
         running: win.rung
         onTriggered: {
+            const now = (Date.now() - scene._t0) / 1000;
+            if (win.stopS >= 0 && !win.stopped && now >= win.stopS) {
+                win.stopped = true;
+                scene.dismiss();
+                // On the dot, however late this fires
+                scene._stopAt = win.stopS;
+            }
+            if (!win.counting && now >= win.grabS - 1) {
+                win.counting = true;
+                win.frames = 0;
+            }
+            if (now < win.grabS)
+                return;
+            running = false;
+            // The picture at the moment asked, not when this tick came
+            if (scene.animating)
+                scene.t = win.grabS;
+            scene.breath = win.grabS;
             island.advance(win.grabS);
             win.contentItem.grabToImage(r => {
                 console.warn("frames in the last second:", win.frames);

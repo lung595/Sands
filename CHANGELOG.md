@@ -3,6 +3,21 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Sand behind windows** (Alerts & sounds, under the Island pour). The sand's window goes between the wallpaper and your windows instead of over them; the Island and its buttons are the bar's and stay on top. Off by default: a maximized window hides most of the sand.
+
+### Changed
+
+- **The Island pour is drawn on the GPU.** The dune, the threads, the glow and the 580 loose grains are shaders (`components/alert/shaders/`, rebuilt with `build.sh`) fed a handful of numbers a frame, in place of three canvases redrawn in JS. The clock steps once per frame of the screen (`FrameAnimation`), so the fall stays smooth on a fast screen.
+- **Warmer and more alive.** The sand is the theme's primary pushed toward amber (`SandTint.warm`): a blue theme gives a rose sand, never a teal one. A warm glow where the thread lands, grains and specks of the dune that catch the light, a thread that climbs back turning round itself after Stop, and a dune that breathes while it waits, at 20 frames a second.
+
+### Fixed
+
+- **No thread left on screen as the sand goes back up.** The canvas at the bottom stopped redrawing once the dune was gone, with the climbing thread and grains still in it, until the window went.
+
 ## 3.0.2 - 2026-12-01
 
 ### Fixed

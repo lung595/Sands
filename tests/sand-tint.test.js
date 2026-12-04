@@ -32,4 +32,16 @@ for (const [name, b, c, x] of [["light primary", base, caption, text], ["dark pr
     eq(T.ratio(cel.speck, b) < T.ratio(cel.rim, b), true, name + ": specks are softer than the rim");
     eq(T.css(cel.line) !== T.css(b), true, name + ": base line differs from the wave");
 }
+
+// The pour's warm sand: hue toward amber, through red, never through green
+const hueOf = c => T.toHsl(c).h;
+const round = c => [c.r, c.g, c.b].map(v => Math.round(v * 1000));
+eq(round(T.fromHsl(210, 0.6, 0.4)), round(T.mix(T.fromHsl(210, 0.6, 0.4), T.fromHsl(210, 0.6, 0.4), 0)), "hsl round trip");
+eq(Math.round(hueOf(T.fromHsl(210, 0.6, 0.4))), 210, "hue read back");
+const blue = T.warm({ r: 0.2, g: 0.45, b: 0.85 }), h = hueOf(blue);
+eq(h > 280 || h < 40, true, "a blue theme turns rose or amber, got hue " + Math.round(h));
+const green = hueOf(T.warm({ r: 0.3, g: 0.7, b: 0.3 }));
+eq(green < 120 && green > 30, true, "a green theme turns toward yellow, got hue " + Math.round(green));
+const grey = T.toHsl(T.warm({ r: 0.5, g: 0.5, b: 0.5 }));
+eq(grey.s > 0.2 && grey.h < 60, true, "a grey theme still gets a warm sand");
 done();

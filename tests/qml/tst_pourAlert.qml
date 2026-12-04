@@ -3,7 +3,7 @@ import Quickshell
 import qs.Common
 import "components/alert"
 
-// needs: components/alert/PourScene.qml components/alert/PourFace.qml components/alert/PourChambers.js components/alert/PourMotion.js components/alert/SandTint.js components/daemon/PlainText.js
+// needs: components/alert/PourScene.qml components/alert/shaders/pour_field.frag.qsb components/alert/shaders/pour_grains.vert.qsb components/alert/shaders/pour_grains.frag.qsb components/alert/PourFace.qml components/alert/PourChambers.js components/alert/PourMotion.js components/alert/SandTint.js components/daemon/PlainText.js
 // stubs: qs
 // layout: tree
 // Offscreen test of the Island pour: the scene opens at the ring, asks the
@@ -90,6 +90,7 @@ ShellRoot {
             if (!pour.st.still)
                 return false;
             check(!pour.animating, "sand settled: the clock has stopped");
+            check(pour.breathing, "sand settled: only the slow tick of the idle life runs");
             check(pour.st.heap > 0.98 && pour.st.level === 0, "all the sand is on the floor");
             pour.dismiss();
             pour.dismiss();
@@ -101,7 +102,7 @@ ShellRoot {
         }, function () {
             if (!root.over)
                 return false;
-            check(!pour.animating && pour.st.heap === 0 && pour.closing, "finished: nothing left, nothing moves, the sheet closes");
+            check(!pour.animating && !pour.breathing && pour.st.heap === 0 && pour.closing, "finished: nothing left, nothing moves, the sheet closes");
             faceLoader.active = false;
             check(!ctl.ready, "the face gone, the Island knows it");
             console.warn(root.failed ? "FAIL" : "qml PASS");

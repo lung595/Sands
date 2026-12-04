@@ -88,6 +88,34 @@ function cel(base, caption, text) {
     return { base: base, rim: mix(base, far, m), line: mix(base, lo, 0.3), speck: mix(base, far, m * 0.5), share: m };
 }
 
+// The pour's sand is the primary colour pushed toward amber: its hue turned
+// WARM of the way to WARM_HUE (through red, so a blue theme turns rose and
+// never teal), held to some colour, then a share of amber mixed in
+const WARM_HUE = 36;
+const WARM = 0.6;
+const AMBER = { r: 0.93, g: 0.68, b: 0.32 };
+
+function toHsl(c) {
+    const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), l = (mx + mn) / 2, d = mx - mn;
+    if (d === 0)
+        return { h: 0, s: 0, l: l };
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const h = mx === c.r ? ((c.g - c.b) / d + 6) % 6 : mx === c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4;
+    return { h: h * 60, s: s, l: l };
+}
+
+function fromHsl(h, s, l) {
+    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return { r: f(0), g: f(8), b: f(4) };
+}
+
+function warm(c) {
+    const x = toHsl(c);
+    const d = x.h > 150 ? WARM_HUE + 360 - x.h : WARM_HUE - x.h;
+    return mix(fromHsl((x.h + d * WARM) % 360, Math.max(x.s, 0.45), x.l), AMBER, 0.2);
+}
+
 function css(c) {
     return "rgb(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + ")";
 }

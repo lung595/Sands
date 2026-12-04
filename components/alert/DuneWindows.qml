@@ -27,6 +27,8 @@ Item {
     property var island: null
     // How solid the open sheet turns above the sand, 0..1
     property real sheetAlpha: 0.95
+    // The pour's sand under the windows instead of over them
+    property bool sandBehind: false
     // Read once, as the scene opens: an Island that moves or opens during the
     // alert does not swap the windows
     property var _islands: ({})
@@ -131,8 +133,9 @@ Item {
             }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "dms:sands-pour"
-            // Above the Island, whatever layer its bar is on
-            WlrLayershell.layer: WlrLayer.Overlay
+            // Over everything, or between the wallpaper and the windows: the
+            // sand leaves the Island's edge either way, as the Island is the bar's
+            WlrLayershell.layer: root.sandBehind ? WlrLayer.Bottom : WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             // Takes no clicks: the buttons are in the Island
             mask: Region {}
