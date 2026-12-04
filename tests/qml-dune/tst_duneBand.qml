@@ -17,10 +17,13 @@ Item {
         name: "Pasta"
     }
 
+    // A scene draws a new picture only when it is handed a new state (a canvas
+    // repaints, a shader scene takes new uniforms), so the states it gets are
+    // the pictures it draws, whichever way it draws them
     SignalSpy {
         id: painted
         target: band.scene
-        signalName: "painted"
+        signalName: "duneStateChanged"
     }
 
     TestCase {
