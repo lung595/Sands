@@ -151,6 +151,7 @@ components/settings/StartSection.qml	unqualified	Unqualified access	root
 tests/qml-dune/tst_duneBand.qml	missing-property	Member "reach" not found on type "QQuickItem"	reach
 tests/qml-dune/tst_duneBand.qml	missing-property	Member "reach" not found on type "QQuickItem"	reach
 tests/qml-dune/tst_duneBand.qml	missing-property	Member "reach" not found on type "QQuickItem"	reach
+tests/qml-dune/tst_duneBand.qml	missing-property	Member "ridge" not found on type "QQuickItem"	ridge
 tests/qml-dune/tst_duneBand.qml	missing-property	Member "source" not found on type "QQuickItem"	source
 tests/qml-page/tst_copyReportMark.qml	missing-property	Member "clipboard" not found on type "QObject"	clipboard
 tests/qml-page/tst_copyReportMark.qml	missing-property	Member "clipboard" not found on type "QObject"	clipboard

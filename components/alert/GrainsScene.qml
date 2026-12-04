@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import "DuneMotion.js" as Motion
@@ -6,25 +7,30 @@ import "SandTint.js" as Tint
 // Option A "Last grains": the falling thread, the heap and the grains rolling
 // ahead of the two fronts, drawn from the state DuneMotion gives for the
 // current step. Matte on purpose: flat tints, no gloss and no highlight.
-// The Canvas only repaints when the host hands it a new state, so once the
-// timer has stopped nothing is drawn again.
-Canvas {
+// The sand is a shader (shaders/dune_sand.frag) fed with the 24 column
+// heights, so a step only changes a few numbers and nothing is rasterized on
+// the CPU; once the band's timer has stopped, the state no longer changes and
+// nothing is drawn again.
+Item {
     id: scene
 
     // State of the current step (DuneMotion.stateAt)
     property var duneState: Motion.posed("grains")
-    // Run seed, so the speckle of one alert is the same on every repaint
+    // Run seed, so the speckle of one alert is the same on every frame
     property int seed: 1
 
     // Share of the band the posed crest may reach; the rest is for the legend
     readonly property real reach: 0.62
-    // Grain sizes 2 to 4 px; the count follows the area, capped for a wide screen
-    readonly property int speckCount: Math.min(1500, Math.round(width * height / 160))
+    // Grain sizes 2 to 4 px, one grain per 160 px² of the scene, capped at
+    // 1500 for a wide screen as the Canvas did, so the sand looks the same
+    readonly property real speckCell: Math.sqrt(Math.max(160, width * height / 1500))
 
     // What a style built on this scene turns off or changes (WindScene): the
     // falling thread, and loose grains that hop on the sand instead of the floor
     property bool thread: true
     property bool grainsRide: false
+    // Opacity of the lit edge along the windward slope (WindScene), 0 for none
+    property real ridge: 0
 
     // Caption box in scene coordinates: tints behind it are held to a contrast
     // floor against the on-primary caption (set by the band)
@@ -40,125 +46,96 @@ Canvas {
         };
     }
 
-    // Four flat tints from Theme roles, plain and capped, as CSS strings
-    readonly property var _sets: {
-        const t = Tint.tints(_rgb(Theme.primary), _rgb(Theme.onPrimary), _rgb(Theme.surfaceText));
-        return {
-            plain: t.plain.map(Tint.css),
-            capped: t.capped.map(Tint.css)
-        };
-    }
-
-    // The same colours as continuous shading, for the faces
+    // Far colours and their free and capped limits, for continuous shading
     readonly property var _pal: Tint.palette(_rgb(Theme.primary), _rgb(Theme.onPrimary), _rgb(Theme.surfaceText))
-
-    property var _speck: []
-    property string _speckKey: ""
-
-    onDuneStateChanged: requestPaint()
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    on_SetsChanged: requestPaint()
-    on_PalChanged: requestPaint()
-
-    // Seeded grains, made again only when the size or the seed changes
-    function _grains() {
-        const key = width + "x" + height + ":" + seed;
-        if (key === _speckKey)
-            return _speck;
-        const r = Motion.rng(seed), list = [];
-        for (let i = 0; i < speckCount; i++)
-            list.push({
-                x: r(),
-                y: r(),
-                size: 2 + Math.floor(r() * 3),
-                noise: r() - 0.5
-            });
-        _speck = list;
-        _speckKey = key;
-        return list;
+    function _color(c) {
+        return Qt.rgba(c.r, c.g, c.b, 1);
     }
+    // The light flat tint (Tint.tints, plain[3]), for the loose grains
+    readonly property color _light: _color(Tint.mix(_pal.base, _pal.lit, _pal.free.lit))
 
     // Surface y at share x of the width, linear between the column centres
+    // (the shader has the same function, for the sand itself)
     function _surface(heights, x) {
         const n = heights.length, p = Math.max(0, Math.min(n - 1, x * n - 0.5));
         const i = Math.floor(p), j = Math.min(n - 1, i + 1), f = p - i;
         return height - (heights[i] * (1 - f) + heights[j] * f) * height * reach;
     }
 
-    // Whether a point lies in the caption band, where tints are capped
-    function _inBand(x, y) {
-        return y >= capTop - 4 && x >= capLeft - 4 && x <= capRight + 4;
-    }
+    // The sand: outline, faces and speckle, then the wind's ridge over the
+    // loose grains as the Canvas stroked it, both from the same shader. Sized
+    // to the bottom of the scene the dune may reach (a wind front stands a
+    // little over the posed crest), since the sky above it never changes
+    Repeater {
+        model: 2
+        ShaderEffect {
+            required property int index
+            visible: index === 0 || scene.ridge > 0
+            z: index * 2
+            y: parent.height - height
+            width: parent.width
+            height: Math.min(parent.height, Math.ceil(parent.height * scene.reach * 1.15) + 4)
 
-    // Plain or capped tints for a point
-    function _tintsAt(x, y) {
-        return _inBand(x, y) ? _sets.capped : _sets.plain;
-    }
-
-    // Shade (-1 .. 1) of the sand at x and y: the face from the local slope, the
-    // depth under the skin and the share of the way down to the foot
-    function _shade(heights, x, y, extra) {
-        const top = _surface(heights, x), slope = (top - _surface(heights, Math.min(1, x + 0.01))) / height / 0.02 / reach;
-        const depth = Math.max(0, y - top) / (height * reach), foot = (y - top) / Math.max(1, height - top);
-        return Tint.macro(slope * 0.9, depth, foot) + extra;
-    }
-
-    onPaint: {
-        const ctx = getContext("2d");
-        ctx.clearRect(0, 0, width, height);
-        const s = duneState, h = s.heights, n = h.length, sets = _sets;
-
-        // Smooth outline: quadratic through the column centres
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(0, height);
-        ctx.lineTo(0, _surface(h, 0));
-        for (let i = 0; i < n - 1; i++) {
-            const x0 = (i + 0.5) / n, x1 = (i + 1.5) / n;
-            ctx.quadraticCurveTo(x0 * width, _surface(h, x0), (x0 + x1) / 2 * width, (_surface(h, x0) + _surface(h, x1)) / 2);
+            readonly property var _h: scene.duneState.heights
+            function _four(k) {
+                return Qt.vector4d(_h[k] || 0, _h[k + 1] || 0, _h[k + 2] || 0, _h[k + 3] || 0);
+            }
+            readonly property point origin: Qt.point(x, y)
+            readonly property point area: Qt.point(width, height)
+            readonly property point sceneSize: Qt.point(parent.width, parent.height)
+            readonly property real reach: scene.reach
+            readonly property vector4d cap: Qt.vector4d(scene.capLeft, scene.capRight, scene.capTop, 4)
+            readonly property vector4d h0: _four(0)
+            readonly property vector4d h1: _four(4)
+            readonly property vector4d h2: _four(8)
+            readonly property vector4d h3: _four(12)
+            readonly property vector4d h4: _four(16)
+            readonly property vector4d h5: _four(20)
+            readonly property color base: scene._color(scene._pal.base)
+            readonly property color lit: scene._color(scene._pal.lit)
+            readonly property color dark: scene._color(scene._pal.dark)
+            readonly property vector4d lim: Qt.vector4d(scene._pal.free.lit, scene._pal.free.dark, scene._pal.capped.lit, scene._pal.capped.dark)
+            readonly property point seedOff: {
+                const r = Motion.rng(scene.seed);
+                return Qt.point(Math.floor(r() * 1000), Math.floor(r() * 1000));
+            }
+            readonly property real cell: scene.speckCell
+            readonly property real ridge: index === 1 ? scene.ridge : 0
+            readonly property real body: index === 0 ? 1 : 0
+            readonly property real crest: scene.duneState.crest * parent.width
+            fragmentShader: Qt.resolvedUrl("shaders/dune_sand.frag.qsb")
         }
-        ctx.lineTo(width, _surface(h, 1));
-        ctx.lineTo(width, height);
-        ctx.closePath();
-        ctx.fillStyle = sets.plain[2];
-        ctx.fill();
-        ctx.clip();
+    }
 
-        // Faces: strips of eight depth rows, each tinted continuously from the local
-        // slope (the dither of the loose grains below breaks the rows up)
-        const strip = 4, rows = [0, 0.03, 0.08, 0.15, 0.25, 0.4, 0.6, 0.82];
-        for (let x = 0; x < width; x += strip) {
-            const sx = (x + strip / 2) / width, top = Math.floor(_surface(h, sx)), span = height - top;
-            for (let b = 0; b < rows.length; b++) {
-                const y = top + Math.floor(span * rows[b]), next = b < rows.length - 1 ? top + Math.floor(span * rows[b + 1]) : height;
-                ctx.fillStyle = Tint.tone(_pal, _shade(h, sx, y, 0), _inBand(x, y));
-                ctx.fillRect(x, y, strip, next - y + 1);
+    // The thread falls from the top edge while the heap grows under it
+    Rectangle {
+        readonly property real t: scene.duneState.step / Motion.STEP_HZ
+        visible: scene.thread && !scene.duneState.done && t < 1.5
+        z: 1
+        x: Math.round(scene.width / 2) - 1
+        width: 2
+        height: Math.max(0, Math.min(scene._surface(scene.duneState.heights, 0.5), scene.height * Math.min(1, t / 0.4)))
+        color: scene._color(scene._pal.base)
+    }
+
+    // Loose grains: y is a share of the band height above the floor. Clipped
+    // to the scene, as the wind blows some of them past its edge
+    Item {
+        anchors.fill: parent
+        z: 1
+        clip: true
+        Repeater {
+            model: Motion.GRAINS.grains
+            Rectangle {
+                required property int index
+                readonly property var g: scene.duneState.grains[index] || null
+                visible: g !== null
+                x: g ? Math.round(g.x * scene.width) : 0
+                y: g ? Math.round((scene.grainsRide ? scene._surface(scene.duneState.heights, Math.max(0, Math.min(1, g.x))) : scene.height) - g.y * scene.height * scene.reach - 3) : 0
+                width: 3
+                height: 3
+                color: scene._light
             }
         }
-
-        // Speckle below the surface only; strata come from the noise
-        const list = _grains();
-        for (let k = 0; k < list.length; k++) {
-            const g = list[k], px = Math.round(g.x * width), py = Math.round(g.y * height);
-            if (py < _surface(h, g.x))
-                continue;
-            ctx.fillStyle = _tintsAt(px, py)[Tint.level(_shade(h, g.x, py, g.noise * 1.1))];
-            ctx.fillRect(px, py, g.size, g.size);
-        }
-        ctx.restore();
-
-        // The thread falls from the top edge while the heap grows under it
-        const t = s.step / Motion.STEP_HZ;
-        if (thread && !s.done && t < 1.5) {
-            const top = _surface(h, 0.5), cx = Math.round(width / 2);
-            ctx.fillStyle = sets.plain[2];
-            ctx.fillRect(cx - 1, 0, 2, Math.min(top, height * Math.min(1, t / 0.4)));
-        }
-
-        // Loose grains: y is a share of the band height above the floor
-        ctx.fillStyle = sets.plain[3];
-        for (const g of s.grains)
-            ctx.fillRect(Math.round(g.x * width), Math.round((grainsRide ? _surface(h, Math.max(0, Math.min(1, g.x))) : height) - g.y * height * reach - 3), 3, 3);
     }
 }
