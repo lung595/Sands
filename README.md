@@ -155,6 +155,7 @@ The sections of the rail, each with its settings in page order:
 | | Rising dune style: Last grains, Wind dune or Flat wave | Last grains |
 | | Pour out of the Island (Last grains only): the sand leaves from a DMS Island on the top edge of the screen | On |
 | | Sheet opacity (with the pour): how solid the open sheet turns above the sand; its top keeps the Island's look | 95 % |
+| | Sand behind windows (with the pour): the sand pours behind your windows instead of over them; the Island stays on top | Off |
 | | Show on: all screens, the active screen, or one screen by name | All screens |
 | | Show the visual alert: every time, or when sound is off | Every time |
 | | Show above full screen (Rising dune only) | Off |

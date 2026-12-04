@@ -126,7 +126,8 @@ Item {
     // scene, of which only the grains themselves are shaded
     readonly property real bandH: 280
     readonly property var _rgba: Tint.tints(Tint.warm(_rgb(Theme.primary)), _rgb(Theme.onPrimary), _rgb(Theme.surfaceText)).plain.map(c => Qt.rgba(c.r, c.g, c.b, 1))
-    readonly property color glow: Qt.rgba(1, 0.82, 0.55, 1)
+    // The warm light where the sand lands: the lightest sand tint, brighter
+    readonly property color glow: Qt.lighter(_rgba[3], 1.25)
 
     component Field: ShaderEffect {
         readonly property point origin: Qt.point(x, y)
