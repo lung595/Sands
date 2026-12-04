@@ -3,7 +3,7 @@ import Quickshell
 import qs.Common
 import "components/alert"
 
-// needs: components/alert/PourScene.qml components/alert/shaders/pour_field.frag.qsb components/alert/shaders/pour_grains.vert.qsb components/alert/shaders/pour_grains.frag.qsb components/alert/PourFace.qml components/alert/PourChambers.js components/alert/PourMotion.js components/alert/SandTint.js components/daemon/PlainText.js
+// needs: components/alert/PourScene.qml components/alert/shaders/pour_field.frag.qsb components/alert/shaders/pour_grains.vert.qsb components/alert/shaders/pour_grains.frag.qsb components/alert/shaders/pour_chamber.frag.qsb components/alert/PourFace.qml components/alert/PourChambers.js components/alert/PourMotion.js components/alert/SandTint.js components/daemon/PlainText.js
 // stubs: qs
 // layout: tree
 // Offscreen test of the Island pour: the scene opens at the ring, asks the

@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Effects
 import qs.Common
 import qs.Widgets
 import "PourChambers.js" as Chambers
@@ -74,113 +73,48 @@ Item {
         height: Math.max(0, Math.min(face.scene.sheet.open + (face.scene.sheet.slim - face.scene.sheet.open) * fold, face.liveHeight))
     }
 
-    // The sand on a layer of its own, blurred and cut to the glass, under the
-    // sheet that paints the glass. The layer is `pad` larger than the sheet
-    // all round, so the blur finds sand past the walls. Nothing here repaints
-    // once the scene's clock has stopped.
-    Item {
-        id: behind
+    // The sheet under the name and the actions, the glass chamber in it and
+    // the sand behind the glass, shaded on the GPU (shaders/pour_chamber.frag)
+    // from the numbers below. They follow the scene's clock, so nothing is
+    // drawn again once it has stopped.
+    ShaderEffect {
         anchors.fill: view
-        anchors.margins: -pad
-        readonly property real pad: 12
-        // Changes only when the glass moves by a device pixel
-        readonly property string glassAt: {
-            const b = face.chamberBox();
-            return b ? [b.l, b.r, b.t, b.b, b.rr].map(v => Math.round(v / b.px)).join() : "";
-        }
-        onGlassAtChanged: glassMask.requestPaint()
-
-        Canvas {
-            id: sandLayer
-            anchors.fill: parent
-            visible: false
-            property real tt: face.scene.t
-            onTtChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const c = getContext("2d"), b = face.chamberBox();
-                c.reset();
-                if (!b)
-                    return;
-                c.translate(behind.pad, behind.pad);
-                Chambers.paintSand(c, b, face.scene, behind.pad);
-            }
-        }
-        Canvas {
-            id: glassMask
-            anchors.fill: parent
-            visible: false
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const c = getContext("2d"), b = face.chamberBox();
-                c.reset();
-                if (!b)
-                    return;
-                c.translate(behind.pad, behind.pad);
-                Chambers.paintMask(c, b);
-            }
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: sandLayer
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blurMax: 16
-            blur: Chambers.BLUR / 16
-            maskEnabled: true
-            maskSource: glassMask
-        }
-    }
-
-    Canvas {
-        id: sheet
-        anchors.fill: view
-        property real tt: face.scene.t
-        onTtChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-
-        function box(c, x, y, w, h, rt, rb) {
-            c.beginPath();
-            c.moveTo(x + rt, y);
-            c.lineTo(x + w - rt, y);
-            c.arc(x + w - rt, y + rt, rt, -Math.PI / 2, 0, false);
-            c.lineTo(x + w, y + h - rb);
-            c.arc(x + w - rb, y + h - rb, rb, 0, Math.PI / 2, false);
-            c.lineTo(x + rb, y + h);
-            c.arc(x + rb, y + h - rb, rb, Math.PI / 2, Math.PI, false);
-            c.lineTo(x, y + rt);
-            c.arc(x + rt, y + rt, rt, Math.PI, Math.PI * 1.5, false);
-            c.closePath();
-        }
-
-        onPaint: {
-            const c = getContext("2d");
-            c.reset();
-            const scene = face.scene, W = width, H = height;
-            const r = Math.max(0, Math.min(face.radius, H / 2, W / 2));
-            // The Island's own look at the top, turning sheetAlpha solid at 70 % of the height
-            const a = face.islandAlpha, o = face.sheetAlpha > a ? (face.sheetAlpha - a) / (1 - a) : 0;
-            if (o > 0 && H > 0) {
-                const col = face.islandColor, fade = c.createLinearGradient(0, 0, 0, H);
-                fade.addColorStop(0, Qt.rgba(col.r, col.g, col.b, 0));
-                fade.addColorStop(0.7, Qt.rgba(col.r, col.g, col.b, o));
-                fade.addColorStop(1, Qt.rgba(col.r, col.g, col.b, o));
-                box(c, 0, 0, W, H, 0, r);
-                c.fillStyle = fade;
-                c.fill();
-            }
-            const b = face.chamberBox();
-            if (!b)
-                return;
-            Chambers.paint(c, b, scene, {
-                island: face.islandColor,
-                primary: Theme.primary,
-                text: Theme.surfaceText
-            });
-        }
+        readonly property var b: face.chamberBox()
+        readonly property var lv: b ? Chambers.live(face.scene, b) : null
+        readonly property var gl: b ? Chambers.glass(b) : null
+        readonly property var tn: Chambers.tones({
+            island: face.islandColor,
+            primary: Theme.primary,
+            text: Theme.surfaceText
+        })
+        readonly property point area: Qt.point(width, height)
+        readonly property real sheetR: Math.max(0, Math.min(face.radius, height / 2, width / 2))
+        // The Island's own look at the top, turning sheetAlpha solid at 70 % of the height
+        readonly property real fadeA: face.sheetAlpha > face.islandAlpha ? (face.sheetAlpha - face.islandAlpha) / (1 - face.islandAlpha) : 0
+        readonly property color island: face.islandColor
+        readonly property real hasGlass: b ? 1 : 0
+        readonly property vector4d box: b ? Qt.vector4d(b.l, b.t, b.r, b.b) : Qt.vector4d(0, 0, 0, 0)
+        readonly property vector4d glass: gl ? Qt.vector4d(gl.l, gl.t, gl.r, gl.b) : Qt.vector4d(0, 0, 0, 0)
+        readonly property real rr: b ? b.rr : 0
+        readonly property real px: 1 / Screen.devicePixelRatio
+        readonly property real mouth: 9 * face.scene.st.open
+        readonly property real run: lv ? Math.max(lv.flow, lv.back) : 0
+        readonly property real neckW: lv ? lv.neck : 0
+        readonly property real dark: tn.dark ? 1 : 0
+        readonly property color primary: Theme.primary
+        readonly property color light: tn.light
+        readonly property color shade: tn.shade
+        readonly property real lh: lv ? lv.lh : 0
+        readonly property real kc: lv ? lv.kc : 0
+        readonly property real wc: lv ? lv.wc : 1
+        // The specks were drawn for a chamber 628 px wide: fewer in a narrower one
+        readonly property real specks: lv ? Math.round(110 * lv.wide) : 1
+        readonly property real blur: Chambers.BLUR
+        readonly property color sand0: face.scene._rgba[0]
+        readonly property color sand1: face.scene._rgba[1]
+        readonly property color sand2: face.scene._rgba[2]
+        readonly property color sand3: face.scene._rgba[3]
+        fragmentShader: Qt.resolvedUrl("shaders/pour_chamber.frag.qsb")
     }
 
     // What the sheet says
