@@ -71,9 +71,10 @@ The pill only shows while you have a timer (running, paused or ringing), so an e
 
 | Ring → the sand pours out of the Island |
 | --- |
-| ![The Island opens on the Pasta timer with +1 min, +5 min and Stop over frosted glass, the sand runs down the screen into a dune, then Stop sends it back up](docs/images/pour.gif) |
+| ![The Island opens on the Pasta timer with +1 min, +5 min and Stop over frosted glass, the sand runs down the screen into a glowing dune, then Stop sends it back up in a swirl](docs/images/pour.gif) |
 
-- **Rings from your Island**: with a DMS Island on top, the sand pours out of it into a dune, behind frosted glass, with *Stop*, *+1 min* and *+5 min* on the sheet.
+- **Rings from your Island**: with a DMS Island on top, the sand pours out of it into a dune, behind frosted glass, with *Stop*, *+1 min* and *+5 min* on the sheet. The sand takes a warm shade of your theme, glows where it lands and swirls back up on *Stop*; it can pour over your windows or behind them.
+- **Light on your machine**: the falling sand is drawn on the GPU, and nothing is redrawn while it sits still.
 - **Zero forms**: one line in the launcher starts a timer, in English or French.
 - **Zero clutter**: the bar pill only exists while you have a timer.
 - **Sand synced by volume** to the real remaining time.
