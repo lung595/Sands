@@ -17,10 +17,13 @@ Item {
         name: "Pasta"
     }
 
+    // A new picture is asked for each time the scene gets a new state: the
+    // sand of Last grains and Wind dune is a shader fed from it, Flat wave a
+    // Canvas that repaints on it
     SignalSpy {
         id: painted
         target: band.scene
-        signalName: "painted"
+        signalName: "duneStateChanged"
     }
 
     TestCase {
@@ -103,6 +106,8 @@ Item {
             tryVerify(() => !band.animating, row.ms + 1500, "timer stops on the last step");
             verify(band.duneState.done, "posed at the end");
             verify(band.legendVisible, "legend stays");
+            if (row.tag === "wind")
+                compare(band.scene.ridge, 1, "lit ridge in full once posed");
             // Nothing asks for a new picture once the run has ended
             wait(200);
             painted.clear();

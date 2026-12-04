@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - **The Island pour is drawn on the GPU.** The dune, the threads, the glow and the 580 loose grains are shaders (`components/alert/shaders/`, rebuilt with `build.sh`) fed a handful of numbers a frame, in place of three canvases redrawn in JS. The clock steps once per frame of the screen (`FrameAnimation`), so the fall stays smooth on a fast screen.
+- **The Last grains and Wind dunes are drawn on the GPU.** Their sand is one shader (`components/alert/shaders/dune_sand.frag`) fed the 24 column heights of each step, in place of a canvas that redrew about 6,700 rectangles in JS 30 times a second. An alert on a 2560 px screen now costs about 0.2 s of CPU instead of 2.7 s, and the dune rises at its designed pace on a wide screen instead of in slow motion. The layers of the sand now follow its skin, without steps every 4 px.
 - **Warmer and more alive.** The sand is the theme's primary pushed toward amber (`SandTint.warm`): a blue theme gives a rose sand, never a teal one. A warm glow where the thread lands, grains and specks of the dune that catch the light, a thread that climbs back turning round itself after Stop, and a dune that breathes while it waits, at 20 frames a second.
 
 ### Fixed
