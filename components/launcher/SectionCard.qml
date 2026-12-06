@@ -223,9 +223,8 @@ Item {
         height: (root.open ? parent.height : Math.min(parent.height, root.collapsedHeight)) - 4
         radius: Theme.cornerRadius
         clip: true
-        color: root.selected ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-        border.width: root.selected ? 2 : 0
-        border.color: root.ringing ? Theme.error : Theme.primary
+        // The launcher draws the card surface and the selection ring
+        color: "transparent"
         opacity: root.kind === "favourite" ? 0.72 : 1
 
         // One soft pulse when it starts ringing, then still
