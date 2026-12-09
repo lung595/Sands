@@ -3,6 +3,13 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## 3.1.1 - 2026-12-09
+
+### Fixed
+
+- **Settings stay where you were when you change one.** DMS reloads a launcher plugin at every saved setting, which built the settings page again on its first section, scrolled to the top. The page now keeps its section and scroll in the plugin state when it goes, and a page built within 5 s comes back there. Covered by `tests/qml-page/tst_settingsReturn.qml`.
+- **Launcher cards look like the launcher's own.** Sands' cards no longer paint their own surface and selection ring over the launcher's: the launcher draws both.
+
 ## 3.1.0 - 2026-12-04
 
 ### Added
