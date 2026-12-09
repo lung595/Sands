@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.Widgets
 import "Sections.js" as Sections
 import "Search.js" as Search
@@ -20,7 +21,55 @@ Item {
     readonly property bool inBar: Placement.inBar(SettingsData.barConfigs, "smartTimer")
     // Opens on Getting started while the widget is in no bar, else on the first real section
     property string section: ""
-    Component.onCompleted: section = inBar ? Sections.nextSection("start") : "start"
+    Component.onCompleted: {
+        const back = typeof PluginService.loadPluginState === "function" ? PluginService.loadPluginState("smartTimer", "settingsAt", null) : null;
+        const fresh = !!back && Date.now() - back.at < returnWindowMs && Sections.visibleSections().some(s => s.id === back.section);
+        section = fresh ? back.section : inBar ? Sections.nextSection("start") : "start";
+        Qt.callLater(() => {
+            _flick = _flickable();
+            _lastY = _flick ? _flick.contentY : 0;
+            _returnY = fresh ? back.y : -1;
+            _goBack();
+        });
+    }
+
+    // DMS reloads the whole plugin at every saved setting (Sands is a launcher), which
+    // builds this page again, on its first section and scrolled to the top. Where it
+    // stood is kept in the plugin state when it goes, and a page built right after
+    // returns there.
+    readonly property int returnWindowMs: 5000
+    property Flickable _flick: null
+    property real _lastY: 0
+    property real _returnY: -1
+
+    Component.onDestruction: {
+        if (typeof PluginService.savePluginState === "function")
+            PluginService.savePluginState("smartTimer", "settingsAt", {
+                "section": section,
+                "y": _lastY,
+                "at": Date.now()
+            });
+    }
+
+    // Once the sections are laid out, deep enough to scroll back where the old page was
+    function _goBack() {
+        if (_returnY < 0 || !_flick || _flick.contentHeight - _flick.height < _returnY)
+            return;
+        _flick.contentY = _returnY;
+        _returnY = -1;
+    }
+
+    Connections {
+        target: root._flick
+        // While hidden, the page is on its way out and the flickable shrinks to the top
+        function onContentYChanged() {
+            if (root.visible)
+                root._lastY = root._flick.contentY;
+        }
+        function onContentHeightChanged() {
+            root._goBack();
+        }
+    }
     property string query: ""
     readonly property var results: Search.find(query, prepared)
     readonly property var prepared: Search.prepare()
@@ -93,11 +142,17 @@ Item {
         return findRow(content, key) || (entry && entry.anchor ? findRow(content, entry.anchor) : null);
     }
 
-    // Brings the row into the settings flickable when the page sits inside one (DMS PluginsTab scrolls its pluginFlickable)
-    function reveal(row) {
+    // The settings flickable the page sits inside, or null (DMS PluginsTab scrolls its pluginFlickable)
+    function _flickable() {
         let f = root.parent;
         while (f && f.contentY === undefined)
             f = f.parent;
+        return f;
+    }
+
+    // Brings the row into the settings flickable when the page sits inside one
+    function reveal(row) {
+        const f = _flickable();
         if (!f)
             return;
         const y = row.mapToItem(f.contentItem, 0, 0).y;

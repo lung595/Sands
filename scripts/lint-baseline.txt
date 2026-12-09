@@ -141,9 +141,6 @@ components/settings/SectionRail.qml	unqualified	Unqualified access	root
 components/settings/SectionRail.qml	unqualified	Unqualified access	root
 components/settings/SectionRail.qml	unqualified	Unqualified access	root
 components/settings/SectionRail.qml	unqualified	Unqualified access	root
-components/settings/SettingsPage.qml	missing-property	Member "contentItem" not found on type "QQuickItem"	contentItem
-components/settings/SettingsPage.qml	missing-property	Member "contentY" not found on type "QQuickItem"	contentY
-components/settings/SettingsPage.qml	missing-property	Member "contentY" not found on type "QQuickItem"	contentY
 components/settings/SettingsPage.qml	missing-property	Member "contentY" not found on type "QQuickItem"	contentY
 components/settings/SettingsPage.qml	missing-property	Member "cursorPosition" not found on type "QQuickItem"	cursorPosition
 components/settings/SettingsPage.qml	unqualified	Unqualified access	root

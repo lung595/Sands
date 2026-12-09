@@ -8,6 +8,8 @@ Item {
     property var pluginService: ({})
     property var store: ({})
     default property list<QtObject> content
+    // Raised after every save, as by DMS
+    signal settingChanged
     implicitHeight: column.implicitHeight
     height: implicitHeight
 
@@ -16,6 +18,7 @@ Item {
     }
     function saveValue(key, value) {
         store[key] = value;
+        settingChanged();
     }
     onContentChanged: {
         for (let i = 0; i < content.length; i++)

@@ -10,6 +10,19 @@ QtObject {
     // the open search again when it fires)
     signal requestLauncherUpdate(string pluginId)
 
+    // Plugin state, kept only when a test turns it on: a page left by one test
+    // would otherwise send the next one back to its section
+    property bool keepsState: false
+    property var _state: ({})
+    function loadPluginState(id, key, fallback) {
+        const s = keepsState ? _state[id + "/" + key] : undefined;
+        return s !== undefined ? s : fallback;
+    }
+    function savePluginState(id, key, value) {
+        if (keepsState)
+            _state[id + "/" + key] = value;
+    }
+
     // No prefix set, like the default install
     function getPluginTrigger(id) {
         return "";
