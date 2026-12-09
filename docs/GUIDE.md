@@ -249,7 +249,7 @@ A look you pick shows the next time the panel draws, without restarting the shel
 | | Show on | All screens, the active screen or one screen by name. Hidden with None | All screens |
 | | Show the visual alert | Every time, or only when the alarm cannot be heard. Hidden with None | Every time |
 | | Show above full screen | The dune also rises over a full-screen window. Shown with Rising dune | Off |
-| | Notification when done | With *Stop* and *+5 min*. Not sent while the sand pours from the Island, which has the same buttons | On |
+| | Notification when done | With *Stop* and *+5 min*. Not sent while the sand pours from the Island, which has the same buttons | Off |
 | Sound | Sound | One of the two rings that come with Sands, any installed sound theme file, or your own file: see [Sound](#sound) | Hourglass |
 | | Sound file | The path of your own file. Shown with *Custom file…* | Empty |
 | | Play sound | Plays the chosen sound, without the visual alert | Button |

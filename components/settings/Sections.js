@@ -102,7 +102,7 @@ var SETTINGS = [
     { "key": "duneOverFullscreen", "section": "alerts", "label": "Show above full screen", "default": false, "anchor": "alertKind",
       "help": "The dune also rises over a full-screen window",
       "words": ["fullscreen", "video", "game", "overlay", "plein écran", "par-dessus", "vidéo", "jeu"] },
-    { "key": "notify", "section": "alerts", "label": "Notification when done", "default": true,
+    { "key": "notify", "section": "alerts", "label": "Notification when done", "default": false,
       "help": "With “Stop” and “+5 min” buttons: handy in fullscreen, when the bar is hidden. Not sent when the sand pours from the Island, which has the same buttons",
       "words": ["notification", "popup", "alert", "notifier", "plein écran", "fullscreen"] },
     { "key": "sound", "section": "alerts", "label": "Sound", "default": "default",

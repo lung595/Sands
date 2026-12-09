@@ -210,7 +210,7 @@ Column {
         settingKey: "notify"
         label: "Notification when done"
         description: "With “Stop” and “+5 min” buttons: handy in fullscreen, when the bar is hidden. Not sent when the sand pours from the Island, which has the same buttons"
-        defaultValue: true
+        defaultValue: false
     }
 
     GroupTitle {

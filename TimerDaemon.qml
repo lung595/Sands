@@ -464,7 +464,7 @@ Item {
         }
         fired.forEach(f => _keep(f.timer));
         fired.filter(f => f.stale).forEach(f => {
-            if (setting("notify", true))
+            if (setting("notify", false))
                 notifier.tell(Notifications.staleCommand(displayLabel(f.timer), f.timer.finishedAt, use24h()));
         });
         if (rung.length > 0)
@@ -503,7 +503,7 @@ Item {
     }
 
     function _notify(t) {
-        if (setting("notify", true))
+        if (setting("notify", false))
             notifier.show(t, displayLabel(t), Notifications.body(t, use24h()));
     }
 

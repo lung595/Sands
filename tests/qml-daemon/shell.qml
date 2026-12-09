@@ -83,13 +83,16 @@ ShellRoot {
     property var daemon: null
 
     // DMS's plugin settings and state: settings keep their defaults (but the
-    // alert moment of "mute"), the state starts from SANDS_E2E_STATE, and
+    // notification, and the alert moment of "mute"), the state starts from SANDS_E2E_STATE, and
     // every write is reported
     readonly property QtObject service: QtObject {
         signal pluginDataChanged(string pluginId)
 
-        // mute: the dune only for a ring that cannot be heard
+        // mute: the dune only for a ring that cannot be heard. The end
+        // notification is off by default: on here, so its path stays covered
         function loadPluginData(id, key, fallback) {
+            if (key === "notify")
+                return true;
             return key === "alertWhen" && scene.phase === "mute" ? "muted" : fallback;
         }
         function savePluginData(id, key, value) {

@@ -87,7 +87,7 @@ Item {
             // The stand-in switch has no mouse area: it says what the DMS one says on a click
             const toggle = find(row, c => c.checked !== undefined && c.toggled !== undefined);
             toggle.toggled(!toggle.checked);
-            compare(root.store.notify, false, "the click saved");
+            compare(root.store.notify, true, "the click saved");
             tryVerify(() => loader.status === Loader.Ready && page() !== null);
             compare(page().section, "alerts");
             tryCompare(flick, "contentY", y);

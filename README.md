@@ -17,7 +17,7 @@ Pause it and the whole thing freezes over.
 
 | Dependency | Version | Needed for |
 | --- | --- | --- |
-| DankMaterialShell | 1.6.0 or newer | Everything |
+| DankMaterialShell | 2.0.0 or newer | Everything |
 | `pw-play` (PipeWire) | Any | The alarm sound (`paplay` is used as a fallback) |
 | `notify-send` (libnotify), `gdbus` (glib2) | Any | Notifications and Do Not Disturb |
 
@@ -160,7 +160,7 @@ The sections of the rail, each with its settings in page order:
 | | Show on: all screens, the active screen, or one screen by name | All screens |
 | | Show the visual alert: every time, or when sound is off | Every time |
 | | Show above full screen (Rising dune only) | Off |
-| | Notification when done (*Stop*, *+5 min*); not sent while the sand pours from the Island, which has the same buttons | On |
+| | Notification when done (*Stop*, *+5 min*); not sent while the sand pours from the Island, which has the same buttons | Off |
 | *Sound* | Sound: Hourglass, Silt Chime, a system sound or your own file | Hourglass |
 | | Volume | 80 % |
 | | Gentle alarm (rises from 30 %) | On |
