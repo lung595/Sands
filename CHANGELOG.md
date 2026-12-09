@@ -3,6 +3,13 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## 3.2.0 - 2026-12-09
+
+### Changed
+
+- **The end notification is off by default.** DMS shows a critical notification in the Island even while the sand pours from it, so it could cut the alert short. The dune and the Island sheet already carry *Stop* and *+5 min*; turn **Notification when done** on in Alerts & sounds to get it back. A setting you saved yourself is kept.
+- **Sands needs DankMaterialShell 2.0.0 or newer.** Icons are drawn with `DIcon` (`qs.DCommon.Widgets`), which DMS 2.0.0 brought, in place of `DankIcon`, which DMS now warns will be removed.
+
 ## 3.1.1 - 2026-12-09
 
 ### Fixed
