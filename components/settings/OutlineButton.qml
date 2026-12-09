@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import "../Press.js" as Press
+import qs.DCommon.Widgets as DC
 
 // Quiet button of the settings rows: transparent, 1 px outline, 44 px high (the
 // touch target). Filled primary stays for the one main action of a screen.
@@ -46,7 +47,7 @@ Rectangle {
             id: leadSlot
             anchors.verticalCenter: parent.verticalCenter
         }
-        DankIcon {
+        DC.DIcon {
             visible: root.iconName !== ""
             anchors.verticalCenter: parent.verticalCenter
             name: root.iconName

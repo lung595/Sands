@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import "Motion.js" as Motion
+import qs.DCommon.Widgets as DC
 
 // Leading glyph of the pill: progress ring while running, pause icon, shaking bell.
 Item {
@@ -40,7 +41,7 @@ Item {
         }
     }
 
-    DankIcon {
+    DC.DIcon {
         anchors.centerIn: parent
         visible: glyph.timerState === "paused"
         name: "pause_circle"
@@ -49,7 +50,7 @@ Item {
         color: Theme.withAlpha(Theme.widgetTextColor, 0.6)
     }
 
-    DankIcon {
+    DC.DIcon {
         anchors.centerIn: parent
         visible: glyph.timerState === "ringing"
         name: "alarm"

@@ -116,7 +116,7 @@ eq([S.requestUpdate({}, "smartTimer", true), S.requestUpdate(null, "smartTimer",
 // Wiring: plugin.json opts in without raising the DMS floor, and the daemon
 // asks for a refresh when the timers change, never from its clock
 const manifest = JSON.parse(read("plugin.json"));
-eq([manifest.launcherSection, manifest.requires_dms], [true, ">=1.6.0"], "plugin.json opts in, DMS floor unchanged");
+eq([manifest.launcherSection, manifest.requires_dms], [true, ">=2.0.0"], "plugin.json opts in, DMS floor 2.0.0 (DIcon)");
 const daemon = read("TimerDaemon.qml");
 eq(/onTimersChanged: Section\.requestUpdate\(PluginService, pluginId, liveSections\)/.test(daemon), true, "the daemon refreshes the row on timersChanged, once DMS asked for it");
 eq(/property bool liveSections: false/.test(daemon), true, "live sections off until DMS asks for the row");

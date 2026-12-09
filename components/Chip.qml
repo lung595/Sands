@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DC
 
 // Secondary action chip: « +1 min », « Restart »…
 Rectangle {
@@ -35,7 +36,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: Theme.spacingXS
 
-        DankIcon {
+        DC.DIcon {
             visible: root.iconName !== ""
             anchors.verticalCenter: parent.verticalCenter
             name: root.iconName

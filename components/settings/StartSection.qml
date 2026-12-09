@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import "../../Guide.js" as Guide
+import qs.DCommon.Widgets as DC
 
 // "Getting started": the widget must be in a bar, then four first steps.
 // The settings open here while the widget is in no bar (Placement.js). It
@@ -33,7 +34,7 @@ Column {
             width: parent.width - Theme.spacingM * 2
             spacing: Theme.spacingS
 
-            DankIcon {
+            DC.DIcon {
                 id: mark
                 name: root.inBar ? "check_circle" : "priority_high"
                 size: 20

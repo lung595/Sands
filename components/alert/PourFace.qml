@@ -5,6 +5,7 @@ import qs.Common
 import qs.Widgets
 import "PourChambers.js" as Chambers
 import "PourMotion.js" as M
+import qs.DCommon.Widgets as DC
 
 // The sand's sheet inside the DMS Island: the name and the actions, over the
 // glass chamber and the sand left in it. The Island loads it in the slot Sands borrows (DuneWindows) and
@@ -201,7 +202,7 @@ Item {
                 height: 40
                 radius: 20
                 color: Theme.primaryContainer
-                DankIcon {
+                DC.DIcon {
                     anchors.centerIn: parent
                     name: "hourglass_bottom"
                     size: 22
@@ -299,7 +300,7 @@ Item {
                     Row {
                         anchors.centerIn: parent
                         spacing: Theme.spacingXS
-                        DankIcon {
+                        DC.DIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             name: "stop"
                             size: 20

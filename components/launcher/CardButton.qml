@@ -2,6 +2,7 @@ import QtQuick
 import qs.Common
 import qs.Widgets
 import ".."
+import qs.DCommon.Widgets as DC
 
 // A round icon-only button of a launcher card: tooltip on hover, a name for
 // screen readers, Tab reaches it and Enter presses it (Space goes up to the
@@ -44,7 +45,7 @@ Rectangle {
         }
     }
 
-    DankIcon {
+    DC.DIcon {
         anchors.centerIn: parent
         name: root.iconName
         size: Math.round(root.size * 0.56)

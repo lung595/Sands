@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DC
 
 // Round icon button. `filled`: accent color (the primary action).
 Rectangle {
@@ -38,7 +39,7 @@ Rectangle {
         }
     }
 
-    DankIcon {
+    DC.DIcon {
         anchors.centerIn: parent
         name: root.iconName
         size: Math.round(root.size * 0.46)

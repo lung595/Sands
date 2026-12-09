@@ -3,6 +3,7 @@ import qs.Common
 import qs.Widgets
 import "../TimeParser.js" as TP
 import "Motion.js" as Motion
+import qs.DCommon.Widgets as DC
 
 // Horizontal bar pill: glyph, timer name, time left, « +n » badge.
 // Reads the daemon's state; the host passes it in with the bar metrics.
@@ -129,7 +130,7 @@ Item {
         }
 
         // Finished: an explicit ✕ (any click on the pill also stops it).
-        DankIcon {
+        DC.DIcon {
             anchors.verticalCenter: parent.verticalCenter
             visible: pill.st === "ringing"
             name: "close"

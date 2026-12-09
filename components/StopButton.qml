@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DC
 
 // The one obvious action once a timer has finished.
 Rectangle {
@@ -24,7 +25,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: Theme.spacingS
 
-        DankIcon {
+        DC.DIcon {
             anchors.verticalCenter: parent.verticalCenter
             name: "stop"
             filled: true

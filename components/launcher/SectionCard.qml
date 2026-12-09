@@ -4,6 +4,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import "Card.js" as Card
+import qs.DCommon.Widgets as DC
 
 // One card of the "Timers" row of the launcher, drawn by DMS for each item
 // of TimerLauncher.getSectionItems() (Section.js). DMS sets launcherItem (its
@@ -315,7 +316,7 @@ Item {
                 Row {
                     spacing: 3
                     height: 16
-                    DankIcon {
+                    DC.DIcon {
                         objectName: "line2Icon"
                         anchors.verticalCenter: parent.verticalCenter
                         name: root.kind === "favourite" ? "timer" : (root.tstate === "paused" ? "pause" : "alarm")
@@ -386,7 +387,7 @@ Item {
             visible: root.kind === "more" && !root.open
             anchors.centerIn: parent
             spacing: Theme.spacingXS
-            DankIcon {
+            DC.DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "hourglass_empty"
                 size: Theme.iconSize
@@ -414,7 +415,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.spacingXS
                 clip: true
-                DankIcon {
+                DC.DIcon {
                     id: stoppedIcon
                     anchors.verticalCenter: parent.verticalCenter
                     name: "timer_off"
@@ -446,7 +447,7 @@ Item {
                     id: undoRow
                     anchors.centerIn: parent
                     spacing: 4
-                    DankIcon {
+                    DC.DIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "undo"
                         size: 16

@@ -3,6 +3,7 @@ import qs.Common
 import qs.Widgets
 import "../TimeParser.js" as TP
 import "Motion.js" as Motion
+import qs.DCommon.Widgets as DC
 
 // The clock part of the panel: name, big time, and when it ends.
 Item {
@@ -68,7 +69,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 4
 
-            DankIcon {
+            DC.DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: root.timerState === "paused" ? "ac_unit" : (root.timerState === "ringing" ? "alarm" : "notifications")
                 size: Theme.iconSizeSmall

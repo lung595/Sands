@@ -4,6 +4,7 @@ import qs.Common
 import qs.Widgets
 import ".."
 import "Card.js" as Card
+import qs.DCommon.Widgets as DC
 
 // The open card of the Timers row (variant A): a large running hourglass,
 // the name (click or F2 renames it), the big time, a line of icons (end,
@@ -510,7 +511,7 @@ Item {
         Accessible.role: Accessible.StaticText
         Accessible.name: tip + (text !== "" ? " " + text : "")
 
-        DankIcon {
+        DC.DIcon {
             anchors.verticalCenter: parent.verticalCenter
             name: bit.icon
             size: 16

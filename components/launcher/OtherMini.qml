@@ -3,6 +3,7 @@ import qs.Common
 import qs.Widgets
 import ".."
 import "Card.js" as Card
+import qs.DCommon.Widgets as DC
 
 // A mini-card of "Other timers" in an open card: small hourglass, name,
 // time. A click makes it the open card.
@@ -47,7 +48,7 @@ Rectangle {
         accent: root.tm ? root.daemon.colorFor(root.tm) : Theme.primary
     }
 
-    DankIcon {
+    DC.DIcon {
         id: pausedMark
         visible: root.tstate === "paused"
         anchors.left: glass.right

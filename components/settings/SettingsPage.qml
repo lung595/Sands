@@ -5,6 +5,7 @@ import qs.Widgets
 import "Sections.js" as Sections
 import "Search.js" as Search
 import "Placement.js" as Placement
+import qs.DCommon.Widgets as DC
 
 // The settings page: search on top, the section rail on the left, one section
 // at a time on the right. The sections are built with the page, so a closed
@@ -194,7 +195,7 @@ Item {
             border.width: field.activeFocus ? 2 : 1
             border.color: field.activeFocus ? Theme.primary : Theme.outline
 
-            DankIcon {
+            DC.DIcon {
                 id: lens
                 name: "search"
                 size: 20
