@@ -70,6 +70,8 @@ eq(C.keyAction("Space", "controls", "running"), "pause", "Space pauses from the 
 eq(C.keyAction("Space", "controls", "ringing"), "", "Space does not stop a ringing timer");
 eq(C.keyAction("F2", "name", "running"), "", "keys go to the field while renaming");
 eq(C.keyAction("Escape", "", "running"), "", "Escape is DMS's");
+eq(["ringing", "running"].map(s => C.keyAction("Enter", "", s)), ["stop", ""], "Enter stops an open ringing card, else it is DMS's");
+eq(C.keyAction("Enter", "controls", "ringing"), "", "Enter on a button is the button's");
 
 // Words by language
 eq([C.words("fr_FR").others, C.words("en").others, C.words(undefined).undo], ["Autres minuteurs", "Other timers", "Undo"], "words by language");

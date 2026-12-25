@@ -3,6 +3,18 @@
 All notable changes to Sands are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## 3.3.0 - 2026-12-25
+
+### Changed
+
+- **The *Timers* row of Spotlight moves and lines up like DMS's own carousel.** The cards next to an open one take its height, with the hourglass on top and the name, time and end time at the foot; DMS's small end item shows a whole hourglass, at both ends once DMS tells a card which part of it is in view. On the narrowest cards *Undo* is its icon alone, so it is no longer cut. In the open card the time is larger and the name sits above it. One hourglass is shared by the closed and the open card and grows with the launcher's resize, on DMS's curves and durations, while the new content fades in; *Reduce motion* makes it instant. The card no longer animates its own height, and gets the launcher's controller from DMS instead of looking for it.
+
+### Fixed
+
+- **A second click closes the open card.** An open card kept every click, so only its arrow or <kbd>Esc</kbd> closed it. A click on the hourglass, the time, the info line or the background now closes it; the name, the chips, the buttons and *Other timers* keep their own action. While you rename, the first click keeps the name and the next one closes. A ringing card closes without stopping its alarm.
+- **The outline and the open card stay together.** With a card open, the arrows and the wheel went onto a ringing card without opening it: the outline was on one card, another stayed open and could be cut at the end of the row. The ringing card now opens like the others, and <kbd>Enter</kbd> still stops it. A timer that rings while its card is open keeps the card open, and so does a ringing card when another timer rings.
+- **The row no longer jumps while a card opens.** The open card went through its narrow layout, which is higher, on its way to its full width.
+
 ## 3.2.0 - 2026-12-09
 
 ### Changed

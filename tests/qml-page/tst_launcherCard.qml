@@ -8,7 +8,8 @@ import "../../components/launcher"
 // The cards of the Timers row of Spotlight with real clicks and keys:
 // collapsed, open (variant A), ringing (stop, open, snooze), favourite,
 // "+N", "Stopped · Undo" (and its toast once the launcher is gone), the
-// rename field, the keys DMS hands to an open card, and the motion switch
+// rename field, the click that closes an open card, the keys DMS hands to
+// an open card, and the motion switch
 // (Reduce motion or the setting off: the hourglass clock really stops).
 // Run: tests/qml-page/run.sh
 Item {
@@ -17,12 +18,12 @@ Item {
     height: 400
 
     readonly property real t0: 1800000000000
-    // DMS's launcher controller, found by the card up its parents (set by
-    // the tests that need one)
+    // DMS's launcher controller, handed to the card as DMS does (set by the
+    // tests that need one)
     property var controller: null
 
-    // DMS's own click under the cards (it runs the item): an open card must
-    // never let a click through
+    // DMS's own click under the cards (it runs the item, which stops a
+    // ringing timer): an open card must never let a click through
     MouseArea {
         id: under
         anchors.fill: parent
@@ -38,6 +39,11 @@ Item {
         property var flatModel: []
         function selectIndex(i) {
             selectedFlatIndex = i;
+        }
+        function collapseExpanded() {
+            const was = expandedItemId !== "";
+            expandedItemId = "";
+            return was;
         }
     }
 
@@ -166,6 +172,21 @@ Item {
         });
     }
 
+    // What TimerLauncher is to its cards
+    QtObject {
+        id: launcher
+        property var openCard: null
+        property bool narrowRow: false
+        property int openNext: -1
+        property var started: []
+        function startAndOpen(item) {
+            started = started.concat([item.id]);
+            openNext = 5;
+        }
+        function holdCard(card, on) {
+        }
+    }
+
     Component {
         id: cardComponent
         SectionCard {
@@ -185,7 +206,8 @@ Item {
 
         function make(launcherItem, extra) {
             card = createTemporaryObject(cardComponent, root, Object.assign({
-                launcherItem: launcherItem
+                launcherItem: launcherItem,
+                controller: root.controller
             }, extra));
             verify(card !== null);
             return card;
@@ -198,6 +220,18 @@ Item {
             tryCompare(child("expandedLoader"), "status", Loader.Ready);
         }
 
+        // An open card as DMS holds it: the controller names the open card
+        // and `expanded` follows it
+        function openInDms(t) {
+            const it = root.timerItem(t);
+            root.controller = dmsController;
+            dmsController.expandedItemId = it.id;
+            make(it);
+            card.expanded = Qt.binding(() => dmsController.expandedItemId === it.id);
+            tryCompare(child("expandedLoader"), "status", Loader.Ready);
+            return it.id;
+        }
+
         function child(name) {
             const c = findChild(card, name);
             verify(c !== null, "no " + name);
@@ -206,6 +240,7 @@ Item {
 
         function init() {
             root.controller = null;
+            dmsController.expandedItemId = "";
             under.hits = 0;
             fake.calls = [];
             fake.saved = {};
@@ -234,7 +269,7 @@ Item {
             compare(child("line2Icon").name, "pause");
             compare(child("line2Text").text, "");
             compare(child("timeLabel").text, "1:01");
-            compare(child("smallGlass").glass.paused, true);
+            compare(child("cardGlass").glass.paused, true);
         }
 
         function test_ringingCollapsed() {
@@ -298,6 +333,73 @@ Item {
             compare(child("muteButton").iconName, "music_off");
         }
 
+        // DMS would only close it: an open ringing card takes Enter itself
+        function test_enterStopsOpenRinging() {
+            fake.timers = [root.ring(1, 42000, "Pâtes")];
+            openCard(fake.timers[0]);
+            compare(card.handleKey({
+                key: Qt.Key_Return,
+                modifiers: Qt.NoModifier
+            }), true);
+            compare(fake.calls, [["remove", 1]]);
+        }
+
+        // Enter stops a closed ringing card; Space opens it, the alarm goes on
+        function test_spaceOpensClosedRinging() {
+            const space = {
+                key: Qt.Key_Space,
+                modifiers: Qt.NoModifier
+            };
+            fake.timers = [root.ring(1, 42000, "Pâtes"), root.run(2, 250000, "Thé")];
+            make(root.timerItem(fake.timers[1]));
+            compare(card.handleKey(space), false, "a running card is DMS's to open");
+            root.controller = null;
+            make(root.timerItem(fake.timers[0]));
+            compare(card.handleKey(space), true);
+            compare(card.open, true);
+            compare(fake.calls, []);
+        }
+
+        // Space on a favourite starts it and its new card opens; held, it
+        // starts nothing more. On "Stopped · Undo" it brings the timer back
+        function test_spaceOnFavouriteAndStopped() {
+            const space = held => ({
+                    key: Qt.Key_Space,
+                    modifiers: Qt.NoModifier,
+                    isAutoRepeat: held
+                });
+            fake.timers = [root.run(5, 250000, "Thé"), root.run(6, 90000, "Riz")];
+            make(root.item({
+                id: "favourite:Thé",
+                name: "Thé",
+                kind: "favourite",
+                ms: 250000
+            }), {
+                host: launcher
+            });
+            compare(card.handleKey(space(false)), true);
+            compare(card.handleKey(space(true)), true);
+            compare(launcher.started, ["favourite:Thé"]);
+            root.controller = null;
+            const other = make(root.timerItem(fake.timers[1]), {
+                host: launcher
+            });
+            const fresh = make(root.timerItem(fake.timers[0]), {
+                host: launcher
+            });
+            tryCompare(fresh, "open", true);
+            compare(other.open, false);
+            compare(launcher.openNext, -1);
+            make(root.item({
+                id: "timer:1",
+                name: "Pâtes",
+                kind: "stopped",
+                timerId: 1
+            }));
+            compare(card.handleKey(space(false)), true);
+            compare(fake.calls, [["undo", 1]]);
+        }
+
         function test_otherPicked() {
             fake.timers = [root.run(1, 754000, "Pâtes"), root.run(2, 250000, "Thé")];
             make(root.timerItem(fake.timers[0]), {
@@ -320,8 +422,8 @@ Item {
             compare(child("nameLabel").text, "Pâtes");
             compare(child("line2Text").text, "10m");
             compare(child("stopButton").visible, false);
-            compare(child("smallGlass").glass.progress, 1, "a full, still hourglass");
-            compare(child("smallGlass").glass.running, false);
+            compare(child("cardGlass").glass.progress, 1, "a full, still hourglass");
+            compare(child("cardGlass").glass.running, false);
         }
 
         function test_more() {
@@ -353,6 +455,12 @@ Item {
             const chip = child("undoChip");
             verify(chip.visible);
             compare(chip.Accessible.name, "Annuler");
+            // The narrowest card of DMS: the icon alone, whole in the 56 px left
+            // of a card at the end of the row
+            verify(chip.width > 56);
+            card.width = 172;
+            compare(chip.width, 32);
+            verify(chip.mapToItem(card, 0, 0).x >= 172 - 56);
             mouseClick(chip);
             compare(fake.calls, [["undo", 1]]);
             // The launcher closes within the undo window: a toast with the command
@@ -425,7 +533,7 @@ Item {
         function test_flips() {
             fake.timers = [root.run(1, 754000, "Pâtes")];
             make(root.timerItem(fake.timers[0]));
-            const mini = child("smallGlass");
+            const mini = child("cardGlass");
             compare(mini._flippedAt, 0);
             // The clock running: no flip
             fake.now = root.t0 + 1000;
@@ -452,7 +560,7 @@ Item {
         function test_motion() {
             fake.timers = [root.run(1, 754000, "Pâtes")];
             make(root.timerItem(fake.timers[0]));
-            const glass = child("smallGlass").glass;
+            const glass = child("cardGlass").glass;
             verify(card.animate, "the sand flows while the launcher shows");
             const t = glass.fxTime;
             tryVerify(() => glass.fxTime > t, 2000);
@@ -530,18 +638,178 @@ Item {
             compare(fake.calls, [["remove", 1]], "Enter on Stop stops");
         }
 
-        function test_openBodyKeepsClicks() {
-            fake.timers = [root.ring(1, 42000, "Pâtes")];
-            openCard(fake.timers[0]);
-            mouseClick(child("bigTime"));
-            mouseClick(child("expandedLoader").item.glass);
-            mouseClick(card, card.width - 4, card.height - 4);
-            mouseClick(card, card.width / 2, 4);
+        function test_clickClosesOpenCard() {
+            fake.timers = [root.run(1, 754000, "Pâtes"), root.run(2, 250000, "Thé")];
+            // The time, the hourglass, the info line, the background: each closes
+            const spots = [() => mouseClick(child("bigTime")), () => mouseClick(child("expandedLoader").item.glass), () => mouseClick(child("noticeBit")), () => mouseClick(card, card.width - 4, card.height - 4), () => mouseClick(card, card.width / 2, 4)];
+            for (let i = 0; i < spots.length; i++) {
+                openInDms(fake.timers[0]);
+                spots[i]();
+                compare(dmsController.expandedItemId, "", "click " + i + " closes the card");
+                tryCompare(card, "open", false);
+            }
             compare(under.hits, 0, "no click reaches DMS under an open card");
-            compare(fake.calls, []);
+            compare(fake.calls, [], "and none acts on the timer");
+        }
+
+        function test_clickClosesRingingKeepsAlarm() {
+            fake.timers = [root.ring(1, 42000, "Pâtes")];
+            openInDms(fake.timers[0]);
+            mouseClick(child("bigTime"));
+            compare(dmsController.expandedItemId, "", "the ringing card closes");
+            compare(under.hits, 0, "DMS never runs the item, which would stop the alarm");
+            compare(fake.calls, [], "the timer still rings");
+        }
+
+        function test_controlsKeepCardOpen() {
+            fake.timers = [root.run(1, 754000, "Pâtes"), root.run(2, 250000, "Thé")];
+            const id = openInDms(fake.timers[0]);
+            for (const n of ["pauseButton", "muteButton", "replayButton"])
+                mouseClick(child(n));
+            mouseClick(root.byText(card, "+1"));
+            mouseClick(child("nameBox"), 5, 10);
+            compare(fake.calls, [["toggle", 1], ["mute", 1], ["restart", 1], ["adjust", 1, 60000]]);
+            compare(dmsController.expandedItemId, id, "buttons, chips and the name never close the card");
+            verify(child("nameField").visible, "the name still renames");
+        }
+
+        function test_renameClickValidatesFirst() {
+            fake.timers = [root.run(1, 754000, "Pâtes")];
+            const id = openInDms(fake.timers[0]);
+            mouseClick(child("nameBox"), 5, 10);
+            child("nameField").text = "Sauce";
+            mouseClick(child("bigTime"));
+            compare(fake.calls, [["rename", 1, "Sauce"]], "the first click validates the name");
+            compare(dmsController.expandedItemId, id, "and leaves the card open");
+            // A name that is refused keeps the field, and the card, open
+            mouseClick(child("nameBox"), 5, 10);
+            child("nameField").text = "🍝";
+            mouseClick(child("bigTime"));
+            verify(child("nameField").visible);
+            compare(dmsController.expandedItemId, id);
+            child("nameField").text = "Sauce";
+            mouseClick(child("bigTime"));
+            compare(dmsController.expandedItemId, id);
+            mouseClick(child("bigTime"));
+            compare(dmsController.expandedItemId, "", "the next click closes it");
+        }
+
+        // Two cards of one row, as TimerLauncher holds them
+        function makeRow() {
+            fake.timers = [root.run(1, 754000, "Pâtes"), root.run(2, 250000, "Thé")];
+            launcher.openCard = null;
+            launcher.narrowRow = false;
+            const a = make(root.timerItem(fake.timers[0]), {
+                host: launcher
+            });
+            const b = make(root.timerItem(fake.timers[1]), {
+                host: launcher
+            });
+            return [a, b];
+        }
+
+        function test_neighbourTakesOpenHeight() {
+            const [a, b] = makeRow();
+            a.expanded = true;
+            verify(a.implicitHeight > 64);
+            compare(b.implicitHeight, a.implicitHeight, "the neighbour is as tall as the open card");
+            verify(findChild(b, "tallBody").visible);
+            // The other one opens: the row keeps its height
+            const h = a.implicitHeight;
+            a.expanded = false;
+            b.expanded = true;
+            compare(a.implicitHeight, h);
+            compare(b.implicitHeight, h);
+            compare(launcher.openCard, b, "the host knows which card is open");
+            b.expanded = false;
+            compare(launcher.openCard, null);
+            compare(a.implicitHeight, 64);
+            compare(b.implicitHeight, 64);
+            // DMS may tell the new card before the old one
+            a.expanded = true;
+            b.expanded = true;
+            a.expanded = false;
+            compare(launcher.openCard, b);
+            b.expanded = false;
+            // An open card that goes away takes the height with it
+            a.expanded = true;
+            compare(b.implicitHeight, a.implicitHeight);
+            a.destroy();
+            tryCompare(b, "implicitHeight", 64);
+        }
+
+        // DMS cuts a card down at the ends of the row and says which part is
+        // in view: the card lays itself out there, with one whole thing left
+        function test_endOfTheRow() {
+            fake.timers = [root.ring(1, 42000, "Pâtes")];
+            make(root.timerItem(fake.timers[0]));
+            card.width = 172;
+            verify(child("stopButton").visible);
+            const glass = child("cardGlass");
+            for (const left of [172 - 56, 0]) {
+                card.visibleX = left;
+                card.visibleWidth = 56;
+                compare(child("stopButton").visible, false);
+                compare(child("timeLabel").visible, false);
+                const x = glass.mapToItem(card, 0, 0).x;
+                verify(x >= left && x + glass.width <= left + 56, "whole in the part in view: " + x);
+            }
+            make(root.item({
+                id: "timer:1",
+                name: "Pâtes",
+                kind: "stopped",
+                timerId: 1
+            }), {
+                width: 172,
+                visibleX: 116,
+                visibleWidth: 56
+            });
+            const chip = child("undoChip");
+            compare(chip.mapToItem(card, 0, 0).x + chip.width / 2, 116 + 28);
+        }
+
+        function test_glassGlides() {
+            const [a, b] = makeRow();
+            const glass = findChild(a, "cardGlass"), near = findChild(b, "cardGlass");
+            compare(glass.size, 42);
+            a.expanded = true;
+            tryVerify(() => glass.size > 42 && glass.size < 112, 1000, "it grows on its way");
+            tryCompare(glass, "size", 112);
+            tryCompare(near, "size", 56);
+            // Closing: DMS cuts the surface at once, so does the hourglass
+            a.expanded = false;
+            tryCompare(a, "shape", "");
+            compare(glass.size, 42);
+            compare(near.size, 42);
+            // Reduce motion: at once, opening too
+            SettingsData.reduceMotion = true;
+            a.expanded = true;
+            tryCompare(a, "shape", "open");
+            compare(glass.size, 112);
+            compare(child("expandedLoader").opacity, 1);
+        }
+
+        function test_layoutHoldsWhileWidening() {
+            const [a] = makeRow();
+            // DMS opens a 224 px card and widens it to 442: never the narrow
+            // layout on the way, which is higher
+            a.width = 224;
+            a.expanded = true;
+            const h = a.implicitHeight;
+            a.width = 442;
+            compare(a.implicitHeight, h);
+            compare(a.narrow, false);
+            a.expanded = false;
+            // A launcher too small for it: narrow once widened, and the next
+            // card opens narrow
+            a.width = 340;
+            a.expanded = true;
+            tryCompare(a, "narrow", true, 2000);
+            tryCompare(launcher, "narrowRow", true);
+        }
+
+        function test_collapsedLetsDmsClick() {
             // A collapsed card still lets DMS have its clicks
-            card.destroy();
-            wait(0);
             fake.timers = [root.run(1, 754000, "Pâtes")];
             make(root.timerItem(fake.timers[0]));
             mouseClick(card, 60, 30);

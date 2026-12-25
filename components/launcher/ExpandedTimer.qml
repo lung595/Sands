@@ -6,8 +6,8 @@ import ".."
 import "Card.js" as Card
 import qs.DCommon.Widgets as DC
 
-// The open card of the Timers row (variant A): a large running hourglass,
-// the name (click or F2 renames it), the big time, a line of icons (end,
+// The open card of the Timers row: a large running hourglass, the name
+// above the big time (click or F2 renames it), a line of icons (end,
 // duration, notice, sound), then −1/+1/+5 and the round buttons. A ringing
 // timer offers Stop, the snooze choices and Restart instead. The other
 // timers follow as mini-cards. Shows what it is given and calls the daemon;
@@ -23,6 +23,11 @@ Item {
     property real noticeMinutes: 0
     property var snoozeRaw: null
     property int snoozeLast: 0
+    // Narrow (the row shares its width with other cards): the info, the
+    // chips and the buttons go under the hourglass, one line each
+    property bool narrow: false
+    // Where SectionCard draws the hourglass, over this item: x, y, height
+    property rect glassBox
 
     signal collapse
     signal picked(int id)
@@ -39,7 +44,7 @@ Item {
     // full hourglass) are not recreated on every action on any timer
     readonly property string othersKey: others.map(t => t.id).join(",")
     readonly property bool renaming: nameField.visible
-    readonly property alias glass: bigGlass
+    readonly property alias glass: glassSlot
     readonly property alias nameInput: nameField
     // Where the keyboard was before the rename field or a button took it
     property var _returnFocus: null
@@ -149,26 +154,21 @@ Item {
 
     // ---- the card ------------------------------------------------------
 
-    // Narrow (the row shares its width with other cards): the info, the
-    // chips and the buttons go under the hourglass, one line each
-    readonly property bool narrow: width < 400
-    readonly property real glassSize: narrow ? 76 : 100
+    // Where the name and the time start, right of the hourglass
+    readonly property real colX: glassSlot.x + glassSlot.width + (narrow ? Theme.spacingXS : Theme.spacingL)
 
     Item {
         id: main
         width: parent.width
-        height: root.narrow ? root.glassSize + infoRow.height + chipsRow.height + buttons.height + Theme.spacingS * 3 : Math.max(root.glassSize, infoRow.y + infoRow.height + Theme.spacingS + chipsRow.height)
+        height: root.narrow ? glassSlot.height + infoRow.height + chipsRow.height + buttons.height + Theme.spacingS * 3 : Math.max(glassSlot.y + glassSlot.height, infoRow.y + infoRow.height + Theme.spacingS + chipsRow.height)
 
-        MiniGlass {
-            id: bigGlass
-            anchors.left: parent.left
-            anchors.leftMargin: root.narrow ? -Theme.spacingXS : 0
-            y: root.narrow ? 0 : (parent.height - height) / 2
-            size: root.glassSize
-            daemon: root.daemon
-            timer: root.timer
-            animate: root.animate
-            accent: root.accent
+        // The hourglass itself is SectionCard's, shared with the closed card
+        Item {
+            id: glassSlot
+            x: root.glassBox.x
+            y: root.glassBox.y
+            width: Math.round(height * 0.88)
+            height: root.glassBox.height
 
             HoverHandler {
                 id: glassHover
@@ -180,17 +180,16 @@ Item {
             Timer {
                 interval: 600
                 running: glassHover.hovered
-                onTriggered: glassTip.show(Card.glassTip(root.timer, root.now, root.use24h), bigGlass, 0, 0, "bottom")
+                onTriggered: glassTip.show(Card.glassTip(root.timer, root.now, root.use24h), glassSlot, 0, 0, "bottom")
             }
         }
 
-        Column {
+        Item {
             id: info
-            anchors.left: bigGlass.right
-            anchors.leftMargin: root.narrow ? Theme.spacingXS : Theme.spacingM
-            anchors.right: parent.right
-            y: root.narrow ? (root.glassSize - height) / 2 : Theme.spacingXS
-            spacing: 2
+            x: root.colX
+            width: parent.width - x
+            y: root.narrow ? (glassSlot.height - height - bigTime.height) / 2 : 0
+            height: nameBox.height
 
             // Name: a click or F2 renames it
             Item {
@@ -214,7 +213,7 @@ Item {
                     width: Math.min(implicitWidth, parent.width - collapseBtn.width - Theme.spacingS)
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.daemon && root.timer ? root.daemon.displayLabel(root.timer) : ""
-                    font.pixelSize: Theme.fontSizeLarge
+                    font.pixelSize: root.narrow ? Theme.fontSizeLarge : Theme.fontSizeMedium
                     font.weight: Font.Medium
                     color: root.ringing ? Theme.error : Theme.surfaceText
                     elide: Text.ElideRight
@@ -262,7 +261,7 @@ Item {
                     x: 4
                     width: parent.width - collapseBtn.width - Theme.spacingS - 4
                     anchors.verticalCenter: parent.verticalCenter
-                    font.pixelSize: Theme.fontSizeLarge
+                    font.pixelSize: nameText.font.pixelSize
                     font.family: nameText.font.family
                     color: Theme.surfaceText
                     selectionColor: Theme.primary
@@ -297,25 +296,27 @@ Item {
                     onClicked: root.collapse()
                 }
             }
+        }
 
-            StyledText {
-                id: bigTime
-                objectName: "bigTime"
-                text: Card.clock(root.timer, root.now)
-                font.pixelSize: Math.round(Theme.fontSizeXLarge * (root.narrow ? 1.4 : 1.8))
-                font.weight: Font.Medium
-                font.features: {
-                    "tnum": 1
-                }
-                color: root.ringing ? Theme.error : (root.tstate === "paused" ? Theme.surfaceVariantText : Theme.surfaceText)
+        StyledText {
+            id: bigTime
+            objectName: "bigTime"
+            x: root.colX
+            y: info.y + info.height
+            text: Card.clock(root.timer, root.now)
+            font.pixelSize: Math.round(Theme.fontSizeXLarge * (root.narrow ? 1.4 : 2.4))
+            font.weight: root.narrow ? Font.Medium : Font.DemiBold
+            font.features: {
+                "tnum": 1
             }
+            color: root.ringing ? Theme.error : (root.tstate === "paused" ? Theme.surfaceVariantText : Theme.surfaceText)
         }
 
         // End, duration, notice, sound: icons first, text only for numbers
         Row {
             id: infoRow
-            x: root.narrow ? 0 : info.x
-            y: root.narrow ? root.glassSize + Theme.spacingS : info.y + info.height + 2
+            x: root.narrow ? 0 : root.colX
+            y: root.narrow ? glassSlot.height + Theme.spacingS : bigTime.y + bigTime.height
             spacing: root.narrow ? Theme.spacingS : Theme.spacingM
             height: 28
 
@@ -363,7 +364,7 @@ Item {
         // line when wide, on two when narrow
         Row {
             id: chipsRow
-            x: root.narrow ? 0 : info.x
+            x: root.narrow ? 0 : root.colX
             y: root.narrow ? infoRow.y + infoRow.height + Theme.spacingS : parent.height - height
             height: 36
             spacing: Theme.spacingXS

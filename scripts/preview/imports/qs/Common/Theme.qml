@@ -36,6 +36,14 @@ ThemeColors {
     property real spacingL: 16
     property real spacingXL: 24
     property real cornerRadius: 12
+    property var expressiveDurations: ({
+            "expressiveDefaultSpatial": 500,
+            "expressiveEffects": 200
+        })
+    property var expressiveCurves: ({
+            "expressiveDefaultSpatial": [0.38, 1.21, 0.22, 1, 1, 1],
+            "expressiveEffects": [0.34, 0.8, 0.34, 1, 1, 1]
+        })
     function withAlpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
     }

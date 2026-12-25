@@ -35,6 +35,19 @@ Item {
     // A card sets this while it is open or under the pointer: the row then
     // keeps its order (Section.order)
     property bool holdOrder: false
+    // The open card of the row, set by it: its neighbours take its height
+    property var openCard: null
+    // A ringing card can be opened by the arrows and the wheel only then
+    readonly property bool rowOpen: openCard !== null
+    onRowOpenChanged: Section.requestUpdate(PluginService, pluginId, daemon ? daemon.liveSections : false)
+    // Whether the last open card ended up too narrow for the wide layout
+    property bool narrowRow: false
+    // The timer Space just started from a favourite: its card opens as it comes
+    property int openNext: -1
+    function startAndOpen(item) {
+        const p = JSON.parse(item.action.slice(item.action.indexOf(":") + 1));
+        openNext = daemon ? daemon.startMany(p.ms, p.label, p.kind, p.at, p.count) : -1;
+    }
     // The order of the last answer, kept so the cards do not move for nothing
     property var _order: []
     // Pins.pins() of the history, read when the history changes, not per query
@@ -81,6 +94,7 @@ Item {
             },
             prev: _order,
             hold: holdOrder,
+            rowOpen: rowOpen,
             removed: d.removed || [],
             now: Date.now()
         });

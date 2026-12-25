@@ -75,6 +75,7 @@ eq(build({ timers: [run(8, 5000)] }).items[0].name, "Timer", "unnamed timer gets
 eq(build({ timers: [pause(9, 5000)] }).items[0].icon, "material:pause_circle", "paused icon");
 const rg = build({ timers: [ring(3, 100, "Pasta")] }).items[0];
 eq([rg.expandable, rg.keepOpen, rg.action, rg.icon], [false, true, "stop:3", "material:alarm"], "ringing: Enter stops, the launcher stays");
+eq(build({ timers: [ring(3, 100), run(1, 5000)], rowOpen: true }).items.map(i => i.expandable), [true, true], "a card is open: arrows and wheel open the ringing one too");
 
 // preferSelect: the ringing card, only with an empty query, only one
 eq(build({ timers: [ring(3, 100), run(1, 5000)] }).items.map(i => i.preferSelect), [true, false], "ringing card takes the selection");

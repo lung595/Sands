@@ -6,12 +6,16 @@ import "../../components/launcher"
 import "../../components/launcher/Section.js" as Section
 
 // Renders the Timers row of Spotlight (live launcher section) as DMS lays it
-// out: equal cards of at least 180 px, the row as high as its highest card.
+// out (the strip of Modals/DLauncherV2/ResultsList.qml, an M3 multi-browse
+// carousel): closed, equal cards of at least 180 px; one open, it takes 2.5
+// cards and the others share the rest; a card running past the end is masked
+// down to a small item. DMS draws each card's surface, at the height the
+// card reports, so the scene does it too.
 // Made-up timers on a fixed clock. Variants:
 //   one        one running timer, the whole width
 //   four       4 timers and the "+N" card (6 timers)
 //   ringing    a ringing card, selected, next to a running one
-//   expanded   one open card, wide, with "Other timers"
+//   expanded   one open card next to three others, the last a small item
 //   narrow     an open card sharing the row with two others
 //   ringing-open  an open ringing card: Stop, snooze, restart
 //   favourites no timer: the favourites alone
@@ -30,6 +34,14 @@ Window {
     height: col.height + 2 * Theme.spacingM
     visible: true
     color: Theme.surface
+
+    // DMS's LauncherMetrics: rowCardMinWidth, rowCardGap, tileGap, and
+    // rowHeight + rowCardGap (the small end item); Theme.cornerRadiusXL
+    readonly property real minCard: 180
+    readonly property real cardGap: Theme.spacingS
+    readonly property real tileGap: Theme.spacingXS
+    readonly property real band: 56 + cardGap
+    readonly property real cardRadius: 28
 
     readonly property var specs: ({
             "one": [["running", "Pâtes", 900000, 754000, 0]],
@@ -80,6 +92,15 @@ Window {
                 required property string modelData
                 width: 640
                 height: strip.height
+                clip: true
+
+                // What TimerLauncher is to its cards
+                QtObject {
+                    id: launcher
+                    property var openCard: null
+                    function holdCard(card, on) {
+                    }
+                }
 
                 FakeDaemon {
                     id: fake
@@ -131,33 +152,68 @@ Window {
                     }).items;
                 }
                 readonly property string openId: (scene.modelData === "expanded" || scene.modelData === "narrow" || scene.modelData === "ringing-open") && items.length > 0 ? items[0].id : ""
-                readonly property var shown: scene.modelData === "expanded" || scene.modelData === "ringing-open" ? items.slice(0, 1) : items
+                readonly property int openIndex: items.findIndex(i => i.id === openId)
+                readonly property real cardWidth: Math.floor(Math.max(width / Math.max(1, items.length), win.minCard))
+                readonly property real openWidth: Math.floor(Math.max(cardWidth, Math.min(2.5 * win.minCard, width - 2 * win.band)))
+                readonly property real restWidth: Math.floor(Math.max(win.minCard, (width - openWidth) / Math.max(1, items.length - 1)))
+
+                // DMS's keyline, the strip at its start: one card past the
+                // end shrinks into the small item
+                function keyline(x) {
+                    const end = width - win.band * Math.max(0, Math.min(1, (strip.width - width) / cardWidth));
+                    return Math.max(0, Math.min(width, x > end ? end + (x - end) * win.band / cardWidth : x));
+                }
 
                 Row {
                     id: strip
                     height: {
                         let h = 0;
                         for (let i = 0; i < cards.count; i++)
-                            h = Math.max(h, cards.itemAt(i) ? cards.itemAt(i).implicitHeight : 0);
-                        return h;
+                            h = Math.max(h, cards.itemAt(i) ? cards.itemAt(i).card.implicitHeight : 0);
+                        return h + win.tileGap;
                     }
                     Repeater {
                         id: cards
-                        model: scene.shown
-                        SectionCard {
+                        model: scene.items
+                        Item {
+                            id: slot
                             required property var modelData
                             required property int index
-                            width: Math.max(640 / scene.shown.length, 180)
+                            readonly property alias card: card
+                            readonly property real maskX: scene.keyline(x)
+                            readonly property real maskWidth: scene.keyline(x + width) - maskX
+                            width: index === scene.openIndex ? scene.openWidth : (scene.openIndex < 0 ? scene.cardWidth : scene.restWidth)
                             height: strip.height
-                            daemon: fake
-                            lang: "fr"
-                            launcherItem: ({
-                                    id: "live:smartTimer:" + modelData.id,
-                                    name: modelData.name,
-                                    data: modelData
-                                })
-                            selected: index === 0 && scene.modelData !== "favourites"
-                            expanded: modelData.id === scene.openId
+
+                            // The surface and the selection ring are DMS's
+                            Rectangle {
+                                x: slot.maskX - slot.x + win.cardGap / 2
+                                y: win.tileGap / 2
+                                width: Math.max(0, slot.maskWidth - win.cardGap)
+                                height: Math.min(slot.height, card.implicitHeight + win.tileGap) - win.tileGap
+                                visible: width > 0
+                                radius: win.cardRadius
+                                color: Theme.surfaceContainerHigh
+                                border.width: 1
+                                border.color: card.selected ? Theme.primary : Theme.outlineVariant
+                                clip: true
+
+                                SectionCard {
+                                    id: card
+                                    width: slot.width - win.cardGap
+                                    height: parent.height
+                                    daemon: fake
+                                    host: launcher
+                                    lang: "fr"
+                                    launcherItem: ({
+                                            id: "live:smartTimer:" + slot.modelData.id,
+                                            name: slot.modelData.name,
+                                            data: slot.modelData
+                                        })
+                                    selected: slot.index === 0 && scene.modelData !== "favourites"
+                                    expanded: slot.modelData.id === scene.openId
+                                }
+                            }
                         }
                     }
                 }

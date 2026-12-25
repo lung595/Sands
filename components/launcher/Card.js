@@ -114,8 +114,8 @@ function idPrefix(launcherId, entryId) {
 
 // The keys of the open card: what a key does there. `focus` is "name"
 // (the rename field), "controls" (a button has the keyboard) or "" (the
-// search field). Returns "rename", "pause", "stop", "undo" or "" (DMS
-// handles the key: Escape collapses, arrows move, letters search).
+// search field). Returns "rename", "pause", "stop" or "" (DMS handles the
+// key: Escape and Enter collapse, arrows move, letters search).
 function keyAction(key, focus, state) {
     if (focus === "name")
         return "";
@@ -123,6 +123,8 @@ function keyAction(key, focus, state) {
         return "rename";
     if (key === "Space" && focus === "controls" && (state === "running" || state === "paused"))
         return "pause";
+    if (key === "Enter" && focus === "" && state === "ringing")
+        return "stop";
     return "";
 }
 

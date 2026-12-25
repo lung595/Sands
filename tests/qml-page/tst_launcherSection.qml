@@ -24,6 +24,7 @@ Item {
         property bool liveSections: false
         property var removed: []
         property var stops: []
+        property var starts: []
         // `history` gives the fake the historyChanged of the daemon, for free
         function historyFavourites(done) {
             reads++;
@@ -35,6 +36,10 @@ Item {
         function remove(id) {
             stops = stops.concat([id]);
             return true;
+        }
+        function startMany(ms, label, kind, at, count) {
+            starts = starts.concat([[ms, label, kind, at, count]]);
+            return 9;
         }
         // What a card reads (tst_launcherCard tests the cards themselves)
         property real now: 0
@@ -223,6 +228,34 @@ Item {
             compare(it.action, "stop:5");
             launcher.executeItem(it);
             compare(fakeDaemon.stops, [5]);
+        }
+
+        // A card opens: the ringing ones become openable by arrows and wheel,
+        // so DMS is asked to read the row again
+        function test_openRowRefreshes() {
+            fakeDaemon.timers = [root.ring(5, "Pasta"), root.run(6, 9000)];
+            compare(launcher.getSectionItems("").map(i => i.expandable), [false, true]);
+            const before = refreshSpy.count;
+            launcher.openCard = launcher;
+            compare(refreshSpy.count, before + 1);
+            compare(launcher.getSectionItems("").map(i => i.expandable), [true, true]);
+            launcher.openCard = null;
+            compare(refreshSpy.count, before + 2);
+            compare(launcher.getSectionItems("").map(i => i.expandable), [false, true]);
+        }
+
+        // Space on a favourite: started under its own name, its card to open
+        function test_startAndOpen() {
+            launcher._favourites = [
+                {
+                    name: "pasta",
+                    ms: 600000,
+                    duration: "10m"
+                }
+            ];
+            launcher.startAndOpen(launcher.getSectionItems("")[0]);
+            compare(fakeDaemon.starts, [[600000, "pasta", "duration", 0, 1]]);
+            compare(launcher.openNext, 9);
         }
 
         function test_noDaemonWarnsOnce() {

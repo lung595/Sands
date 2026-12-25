@@ -96,7 +96,7 @@ function _icon(state) {
     return state === "ringing" ? "material:alarm" : (state === "paused" ? "material:pause_circle" : "material:timer");
 }
 
-function _timerItem(t, preferSelect) {
+function _timerItem(t, preferSelect, rowOpen) {
     const ringing = t.state === "ringing";
     return {
         "id": "timer:" + t.id,
@@ -105,7 +105,9 @@ function _timerItem(t, preferSelect) {
         "comment": "",
         // Ringing: Enter stops it (the click opens it, in the card). Else Enter opens the card.
         "action": (ringing ? "stop:" : "toggle:") + t.id,
-        "expandable": !ringing,
+        // While a card of the row is open, the opening also moves onto a ringing
+        // one (arrows, wheel); the open card itself takes Enter then (Card.keyAction)
+        "expandable": !ringing || rowOpen === true,
         "keepOpen": true,
         "preferSelect": preferSelect,
         "kind": "timer",
@@ -184,7 +186,7 @@ function _moreItem(hidden, first) {
 // The cards of the row and the order to keep for next time.
 // `o` = { timers, favourites (Pins.pins() entries), query, trigger,
 //         settings: { section, duringSearch, favourites }, prev, hold,
-//         removed (the daemon's [{ timer, at }]), now }
+//         rowOpen (a card is open), removed (the daemon's [{ timer, at }]), now }
 // Returns { items, order }; no item means DMS hides the row.
 function build(o) {
     const timers = Array.isArray(o.timers) ? o.timers : [];
@@ -226,7 +228,7 @@ function build(o) {
         }
         const prefer = queryEmpty && !selectGiven && t.state === "ringing";
         selectGiven = selectGiven || prefer;
-        items.push(_timerItem(t, prefer));
+        items.push(_timerItem(t, prefer, o.rowOpen));
     }
     // "+N" counts the live hidden timers only. A hidden timer just stopped
     // (the one "+N" opened) takes its place as "Stopped · Undo" once no

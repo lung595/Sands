@@ -117,7 +117,7 @@ Open the launcher (Spotlight, Super+Space, or the island launcher): your timers 
 
 <kbd>←</kbd> <kbd>→</kbd> move between cards, <kbd>Esc</kbd> folds the open card, then closes the launcher. Four cards at most; favourites fill the free places. Settings: **Launcher** section (Timers in the launcher, While searching, Favourites in the row, Animate the sand).
 
-The row needs a DMS with *live launcher sections*: a DMS release that includes them (proposed upstream, not merged yet), or the local `dms-launcher-patch` tool, see [The Timers row](docs/GUIDE.md#the-timers-row). Without it, nothing changes: the launcher works as before.
+The row needs DMS 2.2.0 or newer, see [The Timers row](docs/GUIDE.md#the-timers-row). On an older DMS, nothing changes: the launcher works as before.
 
 ### Gestures
 
